@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nature Explorer</title>
+<meta name="theme-color" content="#fff1bf">
+<meta name="description" content="Amazing nature facts for young explorers">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nature Explorer">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+@font-face{font-family:Fredoka;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/fredoka-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fredoka-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/fredoka-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Andika;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/andika-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Andika;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/andika-latin-700-normal.woff2) format("woff2")}
+/* VOICE: warm, playful picture book read aloud to a 6-year-old
+   IDEA: a nature sticker book — one big picture, one big fact per page, with a heart to keep favourites
+   PICTURE: hand-drawn SVG scenes (pond, forest, sea, ice, night sky, garden) filling each page
+   COLOUR and TYPE: sunny yellow home; each topic brings its own colour (pond green, berry pink, tiger orange...); Fredoka titles, Andika (made for early readers) body
+   LAYOUT: topic cards grouped into Animals, Birds, Bugs, Plants; swipeable pages with giant buttons; favourites page sorted the same way */
+:root{color-scheme:light dark;--bg:light-dark(#fff1bf,#1b2219);--ink:light-dark(#1f2a24,#f4efe2);--card:light-dark(#ffffff,#28322b);--t:light-dark(#3b6b1f,#b9e58f);--soft:light-dark(#e1f4dd,#13261a);--mut:light-dark(#4d5a52,#c4cbbf);--love:#e53950}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Andika,"Comic Sans MS",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body.in-topic{background:var(--soft)}
+h1,h2,h3,h4,button{font-family:Fredoka,system-ui,sans-serif}
+button{cursor:pointer;border:0;color:inherit;font-size:20px}
+button:focus-visible{outline:4px solid var(--t);outline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(18px,4vw,44px) max(4vw,14px)}
+.hero{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:8px}
+h1{font-size:clamp(38px,7vw,56px);line-height:1.05;margin:0;font-weight:700;color:light-dark(#3b6b1f,#b9e58f)}
+.lead{font-size:22px;margin:6px 0 0}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+.stars,.favbtn{display:inline-flex;align-items:center;gap:8px;font:600 22px Fredoka,sans-serif;background:var(--card);min-height:52px;padding:0 18px;border-radius:999px;margin:0;box-shadow:0 4px 0 rgba(0,0,0,.08)}
+.favbtn svg{width:28px;height:28px;fill:var(--love)}
+.favbtn b{background:var(--love);color:#fff;border-radius:999px;min-width:30px;padding:0 8px;font-size:18px;line-height:30px;text-align:center}
+.ico{width:28px;height:28px;flex:none}
+.cat{margin-top:26px}
+.cat h2,.fcat h2{font-size:clamp(26px,4.4vw,34px);margin:0 0 12px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:clamp(12px,2.4vw,22px)}
+.card{background:var(--card);border-radius:26px;padding:10px;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.1);transition:transform .15s}
+.card:hover{transform:translateY(-4px)}
+.card .pic{border-radius:18px;box-shadow:none}
+.card b{display:block;font-size:clamp(22px,3.4vw,28px);line-height:1.1;padding:10px 6px 0;font-weight:700}
+.card span{display:block;padding:0 6px 4px;color:var(--mut);font-size:16px}
+.soon{text-align:center;color:var(--mut);margin-top:28px}
+.pic{aspect-ratio:4/3;overflow:hidden;border-radius:28px;box-shadow:0 6px 0 rgba(0,0,0,.12);background:#cfe8f7}
+.pic svg{display:block;width:100%;height:100%}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:14px}
+.bar h2{font-size:clamp(28px,5vw,40px);margin:0;color:var(--t);flex:1}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 20px;border-radius:999px;background:var(--card);font-weight:600;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+.pill svg{width:26px;height:26px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.dots button{width:18px;height:18px;border-radius:9px;background:color-mix(in srgb,var(--t) 28%,transparent);padding:0;transition:width .2s}
+.dots button[aria-current=true]{width:40px;background:var(--t)}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:28px}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;display:grid;gap:14px;align-content:start;padding:4px 4px 10px}
+.slide .pic{width:min(100%,calc(50vh * 4 / 3));margin:0 auto}
+.heart{width:76px;height:76px;border-radius:50%;background:var(--card);border:4px solid var(--love);display:grid;place-items:center;flex:none;box-shadow:0 5px 0 rgba(0,0,0,.14)}
+.heart svg{width:38px;height:38px;fill:none;stroke:var(--love);stroke-width:2.4}
+.heart[aria-pressed=true]{background:var(--love)}.heart[aria-pressed=true] svg{fill:#fff;stroke:#fff}
+.unfav{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 18px;border-radius:999px;background:var(--love);color:#fff;font-size:19px;font-weight:600}
+.unfav svg{width:24px;height:24px;fill:#fff}
+.heart:focus-visible{outline-color:var(--love)}
+.txt{text-align:center}
+.txt h3,.qz h3,.empty h3{font-size:clamp(28px,5.4vw,40px);line-height:1.1;margin:4px 0 8px;text-wrap:balance;font-weight:600}
+.txt p{font-size:clamp(20px,3.2vw,24px);margin:0 auto;max-width:32ch;text-wrap:pretty}
+.go{margin-top:16px;min-height:64px;padding:0 32px;border-radius:999px;background:var(--t);color:#fff;font-size:26px;font-weight:600;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+@media(prefers-color-scheme:dark){.go,.round,.mini{color:#14181a}}
+:root[data-theme=dark] .go,:root[data-theme=dark] .round,:root[data-theme=dark] .mini{color:#14181a}
+:root[data-theme=light] .go,:root[data-theme=light] .round,:root[data-theme=light] .mini{color:#fff}
+.ctrl{display:flex;justify-content:center;align-items:center;gap:clamp(10px,3vw,24px);margin-top:10px}
+.round{width:76px;height:76px;border-radius:50%;background:var(--t);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.round svg{width:40px;height:40px}
+.round:disabled{opacity:.3;cursor:default}
+.say{display:inline-flex;align-items:center;gap:10px;min-height:64px;padding:0 24px;border-radius:999px;background:var(--card);color:var(--t);border:4px solid var(--t);font-size:22px;font-weight:600}
+.say svg{width:30px;height:30px;flex:none}
+.qz{max-width:640px;margin:0 auto;text-align:center}
+.qz .pic{width:min(100%,calc(40vh * 4 / 3));margin:0 auto 10px}
+.qcount{color:var(--mut);margin:0}
+.yn{display:flex;justify-content:center;gap:18px;margin:14px 0 8px}
+.yn button{display:inline-flex;align-items:center;gap:10px;min-width:150px;min-height:80px;justify-content:center;border-radius:24px;font-size:30px;font-weight:700;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.yn svg{width:34px;height:34px}
+.yes{background:#2e8b45}.no{background:#d0453a}
+.yn button:disabled{opacity:.45;cursor:default}
+.yn button.picked{opacity:1;outline:5px solid #ffc107;outline-offset:3px}
+.fb{font-size:22px;min-height:2.6em;margin:8px auto;max-width:30ch}
+.fb strong{font-family:Fredoka,sans-serif;font-size:28px;display:block}
+.won{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:12px 0}
+.won .ico{width:64px;height:64px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+.chip{min-height:50px;padding:0 18px;border-radius:999px;background:var(--card);font-weight:600;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.chip span{color:var(--mut);margin-left:4px}
+.chip[aria-pressed=true]{background:var(--love);color:#fff}.chip[aria-pressed=true] span{color:#ffe1e6}
+.fcat{margin-top:22px}
+.ftopic{margin-bottom:22px}
+.fhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
+.fhead h3{font-size:26px;margin:0}
+.mini{min-height:46px;padding:0 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:17px;font-weight:600}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.fav{background:var(--card);border-radius:26px;padding:12px;box-shadow:0 6px 0 rgba(0,0,0,.1);display:flex;flex-direction:column}
+.fav .pic{border-radius:18px;box-shadow:none}
+.fav h4{font-size:24px;line-height:1.15;margin:12px 4px 6px;font-weight:600}
+.fav p{margin:0 4px 12px;font-size:19px;flex:1}
+.frow{display:flex;flex-wrap:wrap;gap:10px}
+.mini2{min-height:52px;font-size:19px;padding:0 18px;border-width:3px;color:var(--ink);border-color:currentColor}
+.empty{max-width:520px;margin:20px auto;text-align:center}
+.empty .pic{margin-bottom:12px}
+.empty p{font-size:22px;margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:var(--ink);color:var(--bg);font:600 19px Fredoka,sans-serif;padding:12px 22px;border-radius:999px;pointer-events:none;transition:.25s;z-index:5;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.wig{animation:wig .6s ease}
+.pop{animation:pop .5s ease both}
+@keyframes wig{25%{transform:rotate(-2.5deg) scale(1.03)}75%{transform:rotate(2.5deg) scale(1.03)}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.wig,.pop{animation:none}.card,.toast{transition:none}}
+@media(min-width:900px){.slide{grid-template-columns:1.15fr 1fr;align-items:center;align-content:center}.slide .pic{width:100%}.txt{text-align:left}.txt p{margin:0}}
+@media(max-width:560px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card{border-radius:20px;padding:8px}.card b{font-size:21px}.ctrl .say span{display:none}.ctrl .say{padding:0 18px}.round,.heart{width:64px;height:64px}.ctrl{gap:10px}.ctrl .say{min-height:64px;width:64px;padding:0;justify-content:center}.yn button{min-width:130px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9dcff"/><stop offset="1" stop-color="#eaf7ff"/></linearGradient>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5bb8d9"/><stop offset="1" stop-color="#2c7aa3"/></linearGradient>
+<radialGradient id="pinkbg" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="#fff7fa"/><stop offset="1" stop-color="#f6bfd3"/></radialGradient>
+<radialGradient id="blu" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#8592d6"/><stop offset="1" stop-color="#26307f"/></radialGradient>
+<linearGradient id="snowbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0f5"/><stop offset="1" stop-color="#f1faff"/></linearGradient>
+<linearGradient id="warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2b8"/><stop offset="1" stop-color="#fff6e6"/></linearGradient>
+<linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcdb2"/><stop offset="1" stop-color="#fff1e2"/></linearGradient>
+<linearGradient id="deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb3e0"/><stop offset="1" stop-color="#145a8a"/></linearGradient>
+<linearGradient id="nightbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2350"/><stop offset="1" stop-color="#3a3f7e"/></linearGradient>
+<marker id="arr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker>
+<marker id="arrd" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#37474f"/></marker>
+</defs>
+</svg>
+
+<main id="home" class="wrap">
+  <div class="hero">
+    <div><h1>Nature Explorer</h1><p class="lead">Tap a picture to find amazing facts!</p></div>
+    <div class="tools">
+      <button class="favbtn" id="favBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.5 2 12.3 2 8.5 2 5.4 4.4 3 7.4 3c1.9 0 3.6 1 4.6 2.5C13 4 14.7 3 16.6 3 19.6 3 22 5.4 22 8.5c0 3.8-3 7-10 12.5z"/></svg>My favourites <b id="favCount">0</b></button>
+      <p class="stars" id="stars"></p>
+    </div>
+  </div>
+  <div id="cats"></div>
+  <p class="soon">More animals and plants coming soon.<br><small id="ver"></small></p>
+</main>
+
+<main id="topic" class="wrap" hidden>
+  <nav class="bar">
+    <button id="homeBtn" class="pill" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11L12 3l9 8v10h-7v-6h-4v6H3z" fill="currentColor"/></svg>Home</button>
+    <h2 id="tTitle"></h2>
+    <div id="dots" class="dots"></div>
+  </nav>
+  <div id="learn">
+    <div class="track" id="track"></div>
+    <div class="ctrl">
+      <button id="prev" class="round" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="say" class="say" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8.5q3 3.5 0 7M18.5 6q4.5 6 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span>Read to me</span></button>
+      <button id="fav" class="heart" type="button" aria-pressed="false" aria-label="Save to my favourites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.5 2 12.3 2 8.5 2 5.4 4.4 3 7.4 3c1.9 0 3.6 1 4.6 2.5C13 4 14.7 3 16.6 3 19.6 3 22 5.4 22 8.5c0 3.8-3 7-10 12.5z"/></svg></button>
+      <button id="next" class="round" type="button" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+  </div>
+  <div id="quiz" class="qz" hidden></div>
+</main>
+
+<main id="favs" class="wrap" hidden>
+  <nav class="bar">
+    <button id="homeBtn2" class="pill" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11L12 3l9 8v10h-7v-6h-4v6H3z" fill="currentColor"/></svg>Home</button>
+    <h2 style="color:var(--love)">My favourites</h2>
+  </nav>
+  <div class="chips" id="chips"></div>
+  <div id="favList"></div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+/* ---------- drawing helpers (all original illustrations) ---------- */
+const star=(cx,cy,R,r)=>{let p='';for(let k=0;k<10;k++){const a=Math.PI/5*k-Math.PI/2,q=k%2?r:R;p+=(k?'L':'M')+(cx+q*Math.cos(a)).toFixed(1)+' '+(cy+q*Math.sin(a)).toFixed(1)}return p+'Z'};
+const starIco=()=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${star(12,12.5,11,5)}" fill="#ffc107" stroke="#d99a00" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+const lab=(x,y,t)=>`<rect x="${x-t.length*5.2-12}" y="${y-15}" width="${t.length*10.4+24}" height="28" rx="14" fill="#fff" opacity=".93"/><text x="${x}" y="${y+5}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="17" font-weight="600" fill="#263238">${t}</text>`;
+
+const F=(x,y,s,o={})=>{const c=o.c||'#4caf50',d=o.d||'#2e7d32',b=o.b||'#c5e1a5',e=o.e||'#fff';
+const eyes=o.z?`<path d="M-33 -28q9 7 18 0M15 -28q9 7 18 0" stroke="#1b1b1b" stroke-width="3.2" fill="none" stroke-linecap="round"/>`
+:`<circle cx="-24" cy="-29" r="10" fill="${e}"/><circle cx="24" cy="-29" r="10" fill="${e}"/><circle cx="-22" cy="-28" r="5" fill="#1b1b1b"/><circle cx="26" cy="-28" r="5" fill="#1b1b1b"/><circle cx="-20" cy="-30" r="1.8" fill="#fff"/><circle cx="28" cy="-30" r="1.8" fill="#fff"/>`;
+return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="40" rx="60" ry="7" fill="#000" opacity=".14"/>
+<ellipse cx="-40" cy="22" rx="24" ry="13" fill="${d}"/><ellipse cx="40" cy="22" rx="24" ry="13" fill="${d}"/>
+<ellipse cx="-58" cy="34" rx="15" ry="5" fill="${d}"/><ellipse cx="58" cy="34" rx="15" ry="5" fill="${d}"/>
+<ellipse cx="0" cy="0" rx="46" ry="34" fill="${c}"/><ellipse cx="0" cy="12" rx="28" ry="18" fill="${b}"/>${o.x||''}
+<circle cx="-24" cy="-28" r="15" fill="${c}"/><circle cx="24" cy="-28" r="15" fill="${c}"/>${eyes}
+<path d="M-18 -4Q0 10 18 -4" stroke="${d}" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="-32" cy="-2" r="5" fill="#ff8a80" opacity=".45"/><circle cx="32" cy="-2" r="5" fill="#ff8a80" opacity=".45"/>
+<ellipse cx="-20" cy="31" rx="9" ry="6" fill="${d}"/><ellipse cx="20" cy="31" rx="9" ry="6" fill="${d}"/>
+<ellipse cx="-14" cy="-15" rx="11" ry="5" fill="#fff" opacity=".2"/>${o.t||''}</g>`};
+
+const fly=(x,y)=>`<g transform="translate(${x} ${y})"><ellipse cx="-6" cy="-9" rx="10" ry="5" fill="#e3f2fd" opacity=".9" transform="rotate(-30 -6 -9)"/><ellipse cx="6" cy="-9" rx="10" ry="5" fill="#e3f2fd" opacity=".9" transform="rotate(30 6 -9)"/><ellipse rx="10" ry="6.5" fill="#37474f"/><circle cx="9" cy="-1" r="4.2" fill="#c62828"/></g>`;
+const pad=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y+4}" rx="${rx}" ry="${ry}" fill="#1f5f80" opacity=".35"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#5f9e35"/><path d="M${x} ${y}L${x+rx+2} ${y-ry*.35}L${x+rx+2} ${y+ry*.25}Z" fill="#4aa3c8"/><path d="M${x} ${y}L${x-rx*.7} ${y-ry*.4}M${x} ${y}L${x-rx*.5} ${y+ry*.6}M${x} ${y}L${x+rx*.3} ${y+ry*.8}" stroke="#7cb342" stroke-width="2"/>`;
+const drop=(x,y,s=1,c='#4fc3f7')=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 -12C7 -3 9 4 0 9C-9 4 -7 -3 0 -12Z" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+const snow=(x,y,r)=>`<g transform="translate(${x} ${y})" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M0 ${-r}V${r}M${-r*.87} ${-r/2}L${r*.87} ${r/2}M${-r*.87} ${r/2}L${r*.87} ${-r/2}"/></g>`;
+
+const SB=(x,y,s,o={})=>{const c=o.c||'#e53935',sd=o.sd||'#ffe082';
+const seeds=[[-16,-14],[0,-17],[16,-14],[-24,2],[-8,0],[8,0],[24,2],[-15,16],[0,17],[15,16],[-7,31],[7,31]].map(([a,b])=>`<ellipse cx="${a}" cy="${b}" rx="2.2" ry="3.3" fill="${sd}"/>`).join('');
+return `<g transform="translate(${x} ${y}) scale(${s})">${o.ns?'':'<ellipse cx="0" cy="50" rx="28" ry="5" fill="#000" opacity=".13"/>'}
+<path d="M0 -30C30 -34 42 -10 31 14C21 34 6 44 0 46C-6 44 -21 34 -31 14C-42 -10 -30 -34 0 -30Z" fill="${c}"/>
+<ellipse cx="-15" cy="-6" rx="6" ry="12" fill="#fff" opacity=".22"/>${seeds}
+<path d="M0 -30L-27 -36L-11 -27L-20 -45L0 -33L20 -45L11 -27L27 -36Z" fill="#43a047"/><rect x="-2" y="-52" width="4" height="12" rx="2" fill="#2e7d32"/></g>`};
+const BB=(x,y,r)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="${r*.95}" rx="${r*.8}" ry="${r*.12}" fill="#000" opacity=".12"/><circle r="${r}" fill="url(#blu)"/><circle r="${r}" fill="#dfe6ff" opacity=".16"/><circle cx="${-r*.38}" cy="${-r*.38}" r="${r*.22}" fill="#fff" opacity=".28"/><path d="${star(0,-r*.72,r*.26,r*.11)}" fill="#1a237e"/></g>`;
+const RB=(x,y,s)=>{let g='';[4,5,5,4,3,2].forEach((n,ri)=>{for(let k=0;k<n;k++){const cx=(k-(n-1)/2)*11.5,cy=-24+ri*11;g+=`<circle cx="${cx}" cy="${cy}" r="7.2" fill="#d81b60"/><circle cx="${cx-2.2}" cy="${cy-2.4}" r="2.2" fill="#fff" opacity=".5"/>`}});
+return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="44" rx="24" ry="4.5" fill="#000" opacity=".13"/>${g}<path d="M0 -30L-24 -36L-9 -28L-16 -44L0 -33L16 -44L9 -28L24 -36Z" fill="#43a047"/></g>`};
+const CR=(x,y,r=11,c='#b71c1c')=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="${c}"/><circle cx="${-r*.35}" cy="${-r*.35}" r="${r*.3}" fill="#fff" opacity=".35"/></g>`;
+const banana=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="4" cy="34" rx="56" ry="6" fill="#000" opacity=".12"/><path d="M-62 -22Q0 74 72 -32L66 -36Q0 34 -56 -28Z" fill="#fdd835" stroke="#f9a825" stroke-width="3" stroke-linejoin="round"/><path d="M-50 -14Q2 46 60 -24" stroke="#fff59d" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="-60" cy="-26" r="5" fill="#6d4c41"/><circle cx="70" cy="-35" r="5" fill="#6d4c41"/></g>`;
+const bird=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-28 2L-54 -10L-48 14Z" fill="#1565c0"/><ellipse rx="30" ry="22" fill="#42a5f5"/><ellipse cx="4" cy="8" rx="18" ry="12" fill="#e3f2fd"/><circle cx="24" cy="-16" r="15" fill="#42a5f5"/><path d="M37 -19L53 -13L37 -9Z" fill="#ffa000"/><circle cx="28" cy="-19" r="3.5" fill="#111"/><path d="M-16 -4Q-6 -34 14 -30Q8 -8 -2 4Z" fill="#1e88e5"/><path d="M-4 20v12M8 20v12" stroke="#ffa000" stroke-width="3" stroke-linecap="round"/></g>`;
+const bush=(x,y,s,c='#388e3c')=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="44" rx="90" ry="8" fill="#000" opacity=".13"/>${[[-50,6,40],[0,-18,50],[50,6,40],[-22,18,40],[26,20,40]].map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}" fill="${c}"/>`).join('')}<circle cx="-14" cy="-30" r="22" fill="#fff" opacity=".1"/></g>`;
+const flw=(x,y,r,c='#fff')=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<circle cx="${(r*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(r*Math.sin(a*Math.PI/180)).toFixed(1)}" r="${r*.85}" fill="${c}" stroke="rgba(0,0,0,.08)"/>`).join('')}<circle r="${r*.6}" fill="#fbc02d"/></g>`;
+const sprout=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M0 0Q-2 -16 0 -26" stroke="#43a047" stroke-width="4" fill="none"/><ellipse cx="-9" cy="-26" rx="10" ry="5" fill="#66bb6a" transform="rotate(-25 -9 -26)"/><ellipse cx="9" cy="-28" rx="10" ry="5" fill="#66bb6a" transform="rotate(25 9 -28)"/></g>`;
+
+/* backgrounds */
+const sun=(x,y)=>`<circle cx="${x}" cy="${y}" r="40" fill="#fff59d" opacity=".4"/><circle cx="${x}" cy="${y}" r="27" fill="#ffe082"/>`;
+const cloud=(x,y)=>`<g fill="#fff" opacity=".9"><ellipse cx="${x}" cy="${y}" rx="30" ry="13"/><ellipse cx="${x+20}" cy="${y-8}" rx="20" ry="13"/><ellipse cx="${x-16}" cy="${y-5}" rx="15" ry="10"/></g>`;
+const pond=()=>`<rect width="400" height="300" fill="url(#sky)"/>${sun(345,52)}${cloud(150,50)}<path d="M0 165Q100 155 200 165T400 165V300H0Z" fill="url(#water)"/><path d="M40 222h40M262 252h60M150 284h50M300 200h30" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/><path d="M20 172Q24 110 18 70M34 174Q36 120 44 90M50 176Q52 140 60 118" stroke="#689f38" stroke-width="4" fill="none"/><ellipse cx="18" cy="82" rx="5" ry="14" fill="#795548"/><ellipse cx="44" cy="102" rx="5" ry="13" fill="#795548"/>`;
+const meadow=()=>`<rect width="400" height="300" fill="url(#sky)"/>${sun(58,54)}${cloud(250,45)}<path d="M0 200Q100 170 200 195T400 185V300H0Z" fill="#9ccc65"/><path d="M0 242Q120 216 240 240T400 234V300H0Z" fill="#7cb342"/><path d="M30 270l4 -12l4 12M360 262l4 -12l4 12M200 285l4 -12l4 12" stroke="#558b2f" stroke-width="2.5" fill="none"/>`;
+const pink=()=>`<rect width="400" height="300" fill="url(#pinkbg)"/>${[[40,40,14],[360,60,10],[30,250,10],[370,260,16],[320,20,6],[80,140,6]].map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}" fill="#fff" opacity=".55"/>`).join('')}`;
+const jungle=()=>`<rect width="400" height="300" fill="#1f5c32"/><ellipse cx="60" cy="60" rx="95" ry="34" fill="#2e7d40" transform="rotate(-25 60 60)"/><ellipse cx="350" cy="40" rx="85" ry="30" fill="#388e4a" transform="rotate(30 350 40)"/><ellipse cx="385" cy="200" rx="75" ry="26" fill="#2e7d40" transform="rotate(-40 385 200)"/><ellipse cx="15" cy="215" rx="75" ry="26" fill="#276b39" transform="rotate(35 15 215)"/><path d="M30 268Q200 186 372 254Q212 304 30 268Z" fill="#66bb6a"/><path d="M42 266Q210 238 362 255" stroke="#43a047" stroke-width="3" fill="none"/>`;
+const winter=()=>`<rect width="400" height="300" fill="url(#snowbg)"/><circle cx="372" cy="34" r="44" fill="#fff59d" opacity=".5"/><circle cx="372" cy="34" r="28" fill="#ffe082"/><path d="M0 232Q120 210 220 228T400 222V300H0Z" fill="#fff"/>${[[50,60,10],[120,120,7],[300,90,9],[340,170,7],[70,180,8],[230,40,7]].map(a=>snow(...a)).join('')}`;
+
+const svg=(inner,label)=>`<svg viewBox="0 0 400 300" role="img" aria-label="${label}">${inner}</svg>`;
+
+/* ---------- pictures ---------- */
+const P={
+ lifecycle:()=>`<rect width="400" height="300" fill="url(#water)"/>${[[30,40,6],[370,150,5],[200,160,8],[40,170,4]].map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>`).join('')}
+ ${[[-14,-8],[4,-12],[18,2],[-6,8],[10,14],[-20,10]].map(([a,b])=>`<circle cx="${100+a}" cy="${100+b}" r="10" fill="#e8f5e9" opacity=".92" stroke="#a5d6a7" stroke-width="2"/><circle cx="${100+a}" cy="${100+b}" r="3.6" fill="#263238"/>`).join('')}
+ <path d="M312 96Q330 84 340 98Q350 110 362 98L364 103Q350 118 337 105Q328 95 312 106Z" fill="#558b2f"/><ellipse cx="300" cy="100" rx="17" ry="13" fill="#33691e"/><circle cx="292" cy="96" r="3.5" fill="#fff"/><circle cx="291" cy="96" r="1.8" fill="#111"/>
+ <path d="M318 226Q342 236 354 224Q346 246 314 236Z" fill="#558b2f"/>${F(300,215,.5)}${F(100,215,.62)}
+ <g stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" marker-end="url(#arr)"><path d="M148 90Q200 66 246 88"/><path d="M300 132V170"/><path d="M252 226Q200 250 150 226"/><path d="M100 176V136"/></g>
+ ${lab(100,58,'eggs')}${lab(300,58,'tadpole')}${lab(300,272,'froglet')}${lab(100,272,'frog')}`,
+ skin:()=>`${pond()}<ellipse cx="200" cy="250" rx="105" ry="13" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>${F(200,205,1.3)}${[[108,150,1.3],[292,140,1.3],[150,108,1],[256,102,1.1],[322,196,1],[82,204,1]].map(a=>drop(...a)).join('')}`,
+ tongue:()=>`${meadow()}${F(110,215,1.1)}<path d="M122 214Q250 214 308 112" stroke="#ec407a" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="314" cy="110" rx="9" ry="7" fill="#ec407a"/>${fly(330,100)}<path d="M350 84h16M354 100h16M350 116h16" stroke="#607d8b" stroke-width="3" stroke-linecap="round"/>`,
+ gulp:()=>`${meadow()}${F(200,195,1.5,{z:1})}<ellipse cx="214" cy="196" rx="9" ry="4" fill="#e3f2fd" stroke="#90a4ae" transform="rotate(-25 214 196)"/><ellipse cx="222" cy="200" rx="9" ry="4" fill="#e3f2fd" stroke="#90a4ae" transform="rotate(15 222 200)"/><g stroke="#37474f" stroke-width="4" fill="none" stroke-linecap="round" marker-end="url(#arrd)"><path d="M164 92V118"/><path d="M236 92V118"/></g>${lab(320,100,'gulp!')}`,
+ jump:()=>`${pond()}${pad(70,215,50,14)}${pad(335,215,50,14)}<path d="M70 205Q205 0 335 205" stroke="#fff" stroke-width="4" stroke-dasharray="9 11" fill="none" stroke-linecap="round"/>${F(204,104,.75)}<path d="M140 120q-14 6 -22 18M150 138q-12 6 -18 16" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>${lab(204,38,'boing!')}`,
+ dart:()=>`${jungle()}${F(200,195,1.3,{c:'#1e88e5',d:'#0d47a1',b:'#64b5f6',x:[[-28,-10,6],[18,-16,5],[32,6,6],[-8,-20,4],[-36,12,4],[6,20,4]].map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}" fill="#0b1f4a"/>`).join('')})}<ellipse cx="315" cy="135" rx="62" ry="16" fill="#81c784" transform="rotate(-12 315 135)"/>${F(318,112,.5,{c:'#fdd835',d:'#3e2723',b:'#fff176'})}`,
+ glass:()=>`${jungle()}${F(200,170,1.6,{c:'rgba(178,240,190,.9)',d:'#5ccf86',b:'rgba(255,255,255,.55)',e:'#fff176',x:'<path transform="translate(0 9)" d="M0 18C-15 7 -13 -6 -4.5 -6C-1 -6 0 -3 0 -2C0 -3 1 -6 4.5 -6C13 -6 15 7 0 18Z" fill="#e53935"/>'})}<path d="M274 238L216 196" stroke="#fff" stroke-width="3" stroke-linecap="round"/>${lab(310,248,'heart!')}`,
+ freeze:()=>`${winter()}${F(200,212,1.1,{c:'#a1887f',d:'#6d4c41',b:'#efebe9',z:1,t:'<ellipse cx="0" cy="-6" rx="64" ry="54" fill="#b3e5fc" opacity=".38" stroke="#fff" stroke-width="3"/><path d="M-40 -40l14 8M30 -44l10 12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'})}${lab(300,140,'Zzz')}`,
+ army:()=>`${pond()}${[80,160,240,320].map((x,i)=>F(x,180,.42,i%2?{c:'#66bb6a'}:{c:'#43a047',d:'#1b5e20'})).join('')}${[120,200,280].map(x=>pad(x,262,50,13)).join('')}${[120,200,280].map((x,i)=>F(x,240,.5,i===1?{c:'#8bc34a',d:'#558b2f'}:{})).join('')}`,
+ bloom:()=>`${meadow()}<g stroke="#558b2f" stroke-width="5" fill="none" stroke-linecap="round"><path d="M90 300Q86 220 90 152"/><path d="M200 300Q204 230 200 190"/><path d="M310 300Q306 240 310 205"/></g>${flw(90,140,14)}${SB(200,168,.55,{c:'#9ccc65',sd:'#f1f8e9',ns:1})}${SB(310,175,.9,{ns:1})}<g stroke="#37474f" stroke-width="4" fill="none" stroke-linecap="round" marker-end="url(#arrd)"><path d="M122 132Q148 118 172 136"/><path d="M228 150Q252 134 274 150"/></g>${lab(90,96,'flower')}${lab(200,112,'baby berry')}${lab(310,106,'berry!')}`,
+ seeds:()=>`${pink()}${SB(200,150,2.5)}${[[60,70],[345,110],[70,215],[335,235]].map(([a,b])=>`<path d="${star(a,b,13,5)}" fill="#ffc107"/>`).join('')}`,
+ banana:()=>`${pink()}${banana(125,150,1.3)}${SB(292,145,1.3)}<circle cx="198" cy="88" r="22" fill="#2e8b45"/><path d="M187 89l8 8l14 -15" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="352" cy="82" r="22" fill="#d0453a"/><path d="M343 73l18 18M361 73l-18 18" stroke="#fff" stroke-width="5" stroke-linecap="round"/>${lab(125,262,'berry')}${lab(292,262,'not a berry')}`,
+ birds:()=>`${meadow()}${bush(310,215,1)}${[[270,200],[300,180],[335,195],[355,225],[285,232],[318,240],[250,226]].map(([a,b])=>CR(a,b,8,'#d32f2f')).join('')}${bird(175,120)}${CR(232,108,8,'#d32f2f')}<g fill="#6d4c41">${[[150,175],[140,200],[132,225]].map(([a,b])=>`<ellipse cx="${a}" cy="${b}" rx="4" ry="6"/>`).join('')}</g>${sprout(120,272)}`,
+ bounce:()=>`${pond()}${Array.from({length:17},(_,i)=>CR(20+i*22,166+(i%2)*5,11)).join('')}${Array.from({length:16},(_,i)=>CR(31+i*22,186+(i%3)*3,11)).join('')}<path d="M60 150Q78 70 104 92M130 150Q118 100 108 98" stroke="#fff" stroke-width="3.5" stroke-dasharray="7 8" fill="none" stroke-linecap="round"/>${CR(106,86,14)}${lab(200,92,'bounce!')}`,
+ rasp:()=>`${pink()}${RB(185,150,3)}<path d="M296 230L232 186" stroke="#7b1fa2" stroke-width="3" stroke-linecap="round"/><circle cx="230" cy="185" r="6" fill="none" stroke="#7b1fa2" stroke-width="3"/>${lab(316,244,'drupelet')}`,
+ blue:()=>`${pink()}<path d="M60 70Q160 60 250 90" stroke="#795548" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="120" cy="80" rx="40" ry="15" fill="#66bb6a" transform="rotate(-15 120 80)"/><ellipse cx="300" cy="96" rx="44" ry="16" fill="#43a047" transform="rotate(20 300 96)"/>${BB(160,175,54)}${BB(258,150,62)}${BB(232,240,40)}`,
+ safe:()=>`${meadow()}${bush(130,218,1.1,'#2e7d32')}${[[90,200,'#6a1b9a'],[125,180,'#f5f5f5'],[160,205,'#6a1b9a'],[110,232,'#f5f5f5'],[175,236,'#6a1b9a'],[70,232,'#6a1b9a'],[140,215,'#f5f5f5']].map(([a,b,c])=>CR(a,b,9,c)).join('')}<rect x="292" y="140" width="16" height="140" rx="4" fill="#8d6e63"/><rect x="212" y="70" width="176" height="90" rx="14" fill="#ffcc80" stroke="#8d6e63" stroke-width="5"/><text x="300" y="108" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="25" font-weight="700" fill="#5d4037">Ask a</text><text x="300" y="140" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="25" font-weight="700" fill="#5d4037">grown-up!</text>`,
+ frogCover:()=>`${pond()}${pad(200,242,112,24)}${F(200,200,1.4)}${fly(300,120)}`,
+ berryCover:()=>`${pink()}${RB(105,170,1.7)}${SB(208,140,1.7)}${BB(305,178,44)}${BB(338,236,28)}${CR(150,250,12,'#b71c1c')}${CR(176,258,12,'#b71c1c')}`
+};/* ---------- more helpers ---------- */
+const mag=(x,y,r,inner)=>`<line x1="${x+r*.7}" y1="${y+r*.7}" x2="${x+r*1.4}" y2="${y+r*1.4}" stroke="#5d4037" stroke-width="10" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>${inner}<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#90a4ae" stroke-width="6"/>`;
+const heart=(x,y,s,c)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 12C-16 2 -14 -10 -6 -10C-2 -10 0 -6 0 -5C0 -6 2 -10 6 -10C14 -10 16 2 0 12Z" fill="${c}"/>`;
+const kid=(x,yb,h,c='#5c6bc0')=>`<g transform="translate(${x} ${yb}) scale(${h/101})"><rect x="-12" y="-40" width="10" height="40" rx="5" fill="#455a64"/><rect x="2" y="-40" width="10" height="40" rx="5" fill="#455a64"/><rect x="-27" y="-74" width="9" height="32" rx="4.5" fill="${c}"/><rect x="18" y="-74" width="9" height="32" rx="4.5" fill="${c}"/><rect x="-18" y="-78" width="36" height="44" rx="14" fill="${c}"/><circle cx="0" cy="-88" r="13" fill="#e0ac7e"/><path d="M-13 -91Q-12 -104 0 -102Q12 -104 13 -91Q8 -97 0 -97Q-8 -97 -13 -91Z" fill="#5d4037"/><circle cx="-4.5" cy="-89" r="1.6" fill="#222"/><circle cx="4.5" cy="-89" r="1.6" fill="#222"/><path d="M-4 -83q4 3 8 0" stroke="#222" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>`;
+const fish=(x,y,s,r)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-20 0L-34 -11L-34 11Z" fill="#ff7043"/><path d="M-24 0Q0 -15 24 0Q0 15 -24 0Z" fill="#ff8a65"/><path d="M-4 -10Q2 0 -4 10" stroke="#ff7043" stroke-width="2" fill="none"/><circle cx="13" cy="-2" r="2.5" fill="#222"/></g>`;
+const honey=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="36" rx="34" ry="6" fill="#000" opacity=".13"/><path d="M-30 -18Q-42 32 0 34Q42 32 30 -18Z" fill="#ffb300"/><rect x="-26" y="-28" width="52" height="12" rx="6" fill="#ff8f00"/><path d="M-22 -16q4 14 8 0q4 18 8 0q4 10 8 0q4 14 8 0" fill="#ffca28"/><text x="0" y="16" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" font-weight="700" fill="#6d4c00">HONEY</text></g>`;
+const shrimp=(x,y)=>`<path transform="translate(${x} ${y})" d="M-9 -3Q0 -13 9 -4Q11 5 2 7" stroke="#ff7a90" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+const leaf=(x,y,s,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-40 0Q0 -26 40 0Q0 26 -40 0Z" fill="#66bb6a"/><path d="M-38 0H38" stroke="#43a047" stroke-width="2"/></g>`;
+const lady=(x,y)=>`<circle cx="${x}" cy="${y}" r="5.5" fill="#e53935"/><path d="M${x} ${y-5.5}V${y+5.5}" stroke="#111" stroke-width="1.2"/><circle cx="${x-2.4}" cy="${y-1}" r="1.3" fill="#111"/><circle cx="${x+2.4}" cy="${y+2}" r="1.3" fill="#111"/>`;
+const hexP=(cx,cy,r)=>{let p='';for(let k=0;k<6;k++){const a=Math.PI/3*k-Math.PI/2;p+=(k?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)).toFixed(1)}return p+'Z'};
+const rays=(x,y,r1,r2)=>`<g stroke="#ffca28" stroke-width="5" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);return `<line x1="${(x+r1*c).toFixed(1)}" y1="${(y+r1*s).toFixed(1)}" x2="${(x+r2*c).toFixed(1)}" y2="${(y+r2*s).toFixed(1)}"/>`}).join('')}</g>`;
+
+/* ---------- new backgrounds ---------- */
+const forest=()=>`<rect width="400" height="300" fill="url(#sky)"/>${sun(340,50)}${[[40,200,52,'#4c8c4a'],[100,196,62,'#3f7d3e'],[300,198,58,'#3f7d3e'],[362,202,48,'#4c8c4a'],[235,204,42,'#5a9a55']].map(([x,b,h,c])=>`<rect x="${x-4}" y="${b-4}" width="8" height="14" fill="#6d4c41"/><path d="M${x} ${b-h*1.8}L${x+h*.55} ${b}H${x-h*.55}Z" fill="${c}"/>`).join('')}<path d="M0 210Q200 192 400 210V300H0Z" fill="#8bc34a"/><path d="M0 252Q200 234 400 252V300H0Z" fill="#7cb342"/>`;
+const den=()=>`${winter()}<path d="M40 262Q40 92 200 82Q360 92 360 262Z" fill="#8a9aa3"/><path d="M48 160Q66 92 200 84Q334 92 352 160Q300 116 200 112Q100 116 48 160Z" fill="#fff"/><path d="M92 262Q92 140 200 132Q308 140 308 262Z" fill="#3b4950"/><path d="M0 262H400V300H0Z" fill="#fff"/>`;
+const river=()=>`${meadow()}<path d="M0 196Q200 182 400 202V300H0Z" fill="url(#water)"/><path d="M40 262h50M240 280h70M300 232h40" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>`;
+const ice=()=>`<rect width="400" height="300" fill="url(#sky)"/>${sun(60,50)}${cloud(240,48)}<path d="M300 172L330 128L352 150L372 120L400 160V176H300Z" fill="#e8f5fd"/><rect y="172" width="400" height="128" fill="#2d6f9a"/><path d="M0 204L80 192L250 196L332 210L318 300H0Z" fill="#f4fbff"/><path d="M0 204L80 192L250 196L332 210" stroke="#cfe8f5" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M350 250h30M340 280h40" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>`;
+const bamboo=()=>`<rect width="400" height="300" fill="#dcefc9"/>${[28,78,330,378].map(x=>`<rect x="${x-7}" y="0" width="14" height="300" fill="#8bc34a"/>${[50,130,210].map(y=>`<rect x="${x-9}" y="${y}" width="18" height="5" rx="2" fill="#558b2f"/>`).join('')}<ellipse cx="${x+18}" cy="60" rx="18" ry="5" fill="#7cb342" transform="rotate(-25 ${x+18} 60)"/>`).join('')}<path d="M0 252Q200 238 400 252V300H0Z" fill="#9ccc65"/>`;
+const grass=()=>`<rect width="400" height="300" fill="url(#warm)"/>${sun(330,60)}<circle cx="60" cy="150" r="46" fill="#7d9a3a"/><circle cx="100" cy="132" r="38" fill="#8aa845"/><rect x="74" y="150" width="10" height="50" fill="#6d4c41"/><path d="M0 192Q100 176 200 190T400 182V300H0Z" fill="#c9b85c"/><path d="M0 234Q140 214 260 232T400 228V300H0Z" fill="#aaa34b"/><path d="M14 300Q18 262 10 244M24 300Q28 266 36 250M372 300Q376 262 368 246M384 300Q386 266 394 252M200 300Q202 280 196 270" stroke="#7f8a2e" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const sea=()=>`<rect width="400" height="300" fill="url(#deep)"/><g fill="#fff" opacity=".07"><path d="M60 0H100L40 300H0Z"/><path d="M230 0H270L210 300H170Z"/></g><path d="M0 264Q100 252 200 264T400 260V300H0Z" fill="#e8d7a8"/><g stroke="#3e8e41" stroke-width="7" fill="none" stroke-linecap="round"><path d="M28 266Q14 236 30 210T26 160"/><path d="M48 268Q60 240 46 216"/><path d="M366 266Q382 236 364 208T372 170"/></g>${[[340,80,6],[352,56,4],[60,100,5],[70,78,3]].map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>`).join('')}`;
+const lake=()=>`<rect width="400" height="300" fill="url(#dusk)"/>${sun(320,70)}<path d="M0 182L60 148L130 170L210 138L300 164L400 144V184H0Z" fill="#cfa7cf" opacity=".6"/><rect y="180" width="400" height="120" fill="#7ec3d8"/><path d="M30 222h50M262 252h60M150 284h50" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>`;
+const night=()=>`<rect width="400" height="300" fill="url(#nightbg)"/>${[[40,40],[90,90],[150,30],[260,50],[380,110],[220,100],[30,150]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="1.8" fill="#fff"/>`).join('')}<circle cx="330" cy="60" r="30" fill="#fff8e1"/><circle cx="343" cy="52" r="26" fill="#1d2756"/><path d="M-10 240Q200 224 410 238" stroke="#5d4037" stroke-width="16" stroke-linecap="round" fill="none"/><ellipse cx="40" cy="226" rx="16" ry="6" fill="#33691e" transform="rotate(-20 40 226)"/><ellipse cx="370" cy="226" rx="16" ry="6" fill="#33691e" transform="rotate(20 370 226)"/>`;
+const ground=()=>`<path d="M0 256Q200 242 400 256V300H0Z" fill="#2e4a2e"/>`;
+const garden=()=>`${meadow()}${[[40,264,9,'#f48fb1'],[92,282,8,'#fff'],[330,272,9,'#ce93d8'],[372,288,7,'#fff176']].map(a=>flw(...a)).join('')}`;
+const comb=(eggs)=>{let h='';const r=26;for(let row=0;row<9;row++)for(let col=0;col<10;col++){const cx=col*r*1.732+(row%2)*r*.866-10,cy=row*r*1.5-10;h+=`<path d="${hexP(cx,cy,r-2)}" fill="#ffd27a" stroke="#e8a317" stroke-width="3"/>`;if(eggs&&row>=6&&(col+row)%2===0)h+=`<ellipse cx="${cx.toFixed(1)}" cy="${cy}" rx="3.5" ry="7" fill="#fffde7"/>`}return `<rect width="400" height="300" fill="#f0b03f"/>${h}`};
+
+/* ---------- characters ---------- */
+const BR=(x,y,s,o={})=>{const c=o.c||'#8d5a2b',d=o.d||'#4e2f14',m=o.m||'#d9b48a',l=o.l||c,ea=o.ea||c,ei=o.ei||m,hd=o.hd||c,pn=o.pan;
+const eyes=o.z?`<path d="M-19 -42q6 5 12 0M7 -42q6 5 12 0" stroke="#1b1b1b" stroke-width="3" fill="none" stroke-linecap="round"/>`
+:`${pn?'<ellipse cx="-13" cy="-41" rx="9" ry="11" fill="#222" transform="rotate(25 -13 -41)"/><ellipse cx="13" cy="-41" rx="9" ry="11" fill="#222" transform="rotate(-25 13 -41)"/>':''}<circle cx="-13" cy="-42" r="4.5" fill="${pn?'#fff':'#1b1b1b'}"/><circle cx="13" cy="-42" r="4.5" fill="${pn?'#fff':'#1b1b1b'}"/><circle cx="-12" cy="-43" r="${pn?2.4:1.5}" fill="${pn?'#111':'#fff'}"/><circle cx="14" cy="-43" r="${pn?2.4:1.5}" fill="${pn?'#111':'#fff'}"/>`;
+return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="66" rx="62" ry="8" fill="#000" opacity=".14"/>
+<ellipse cx="0" cy="22" rx="48" ry="44" fill="${c}"/><ellipse cx="0" cy="30" rx="30" ry="28" fill="${m}" opacity=".7"/>
+<ellipse cx="-30" cy="58" rx="19" ry="12" fill="${l}"/><ellipse cx="30" cy="58" rx="19" ry="12" fill="${l}"/><ellipse cx="-30" cy="60" rx="9" ry="6" fill="${pn?'#555':m}"/><ellipse cx="30" cy="60" rx="9" ry="6" fill="${pn?'#555':m}"/>
+<ellipse cx="-40" cy="24" rx="13" ry="24" fill="${l}" transform="rotate(18 -40 24)"/><ellipse cx="40" cy="24" rx="13" ry="24" fill="${l}" transform="rotate(-18 40 24)"/>
+<circle cx="-26" cy="-62" r="12" fill="${ea}"/><circle cx="26" cy="-62" r="12" fill="${ea}"/><circle cx="-26" cy="-62" r="6" fill="${ei}"/><circle cx="26" cy="-62" r="6" fill="${ei}"/>
+<circle cx="0" cy="-36" r="34" fill="${hd}"/><ellipse cx="0" cy="-23" rx="16" ry="12" fill="${m}"/>${eyes}
+<ellipse cx="0" cy="-29" rx="7" ry="5" fill="#2b1a10"/><path d="M-6 -19q6 5 12 0" stroke="${d}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<ellipse cx="-12" cy="-54" rx="10" ry="5" fill="#fff" opacity=".15"/></g>`};
+
+const TG=(x,y,s,o={})=>{const c=o.c||'#f08a24',d=o.d||'#2b1b10',w=o.w||'#fff6e8',pl=o.plain;
+const st=p=>pl?'':`<g stroke="${d}" stroke-width="4" fill="none" stroke-linecap="round">${p}</g>`;
+const bs=o.v===2?'M-44 4q14 2 18 14M-46 30q10 0 14 12M44 4q-14 -4 -16 10M46 26q-12 4 -14 14M-38 50q8 -4 12 2':'M-42 10q12 4 16 12M-44 28q12 2 16 10M42 10q-12 4 -16 12M44 28q-12 2 -16 10';
+const hs=o.v===2?'M-6 -68L0 -58L6 -68M-14 -64l3 7M14 -64l-3 7M-34 -44h11M-33 -34h8M34 -44h-11M33 -34h-8':'M-8 -67L0 -55L8 -67M-34 -42h10M-33 -31h9M34 -42h-10M33 -31h-9';
+const ec=pl?'#9ccc65':'#ffca28';
+const eyes=o.z?`<path d="M-19 -40q6 5 12 0M7 -40q6 5 12 0" stroke="${d}" stroke-width="3" fill="none" stroke-linecap="round"/>`:`<circle cx="-13" cy="-40" r="6" fill="${ec}"/><circle cx="13" cy="-40" r="6" fill="${ec}"/><circle cx="-13" cy="-40" r="3" fill="#1b1b1b"/><circle cx="13" cy="-40" r="3" fill="#1b1b1b"/><circle cx="-12" cy="-41.5" r="1.2" fill="#fff"/><circle cx="14" cy="-41.5" r="1.2" fill="#fff"/>`;
+const mouth=o.roar?`<ellipse cx="0" cy="-11" rx="12" ry="11" fill="#7a1f2b"/><path d="M-9 -20l3 6l3 -6M3 -20l3 6l3 -6" fill="#fff"/><ellipse cx="0" cy="-5" rx="6" ry="3" fill="#e57373"/>`:`<path d="M0 -22v5M-7 -14q7 5 7 -3q0 8 7 3" stroke="${d}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="66" rx="62" ry="8" fill="#000" opacity=".14"/>
+<path d="M38 50Q86 56 80 12" stroke="${c}" stroke-width="11" fill="none" stroke-linecap="round"/>${pl?'':`<path d="M76 26l9 2M80 40l8 6" stroke="${d}" stroke-width="4" stroke-linecap="round"/><circle cx="80" cy="12" r="6" fill="${d}"/>`}
+<ellipse cx="0" cy="22" rx="44" ry="42" fill="${c}"/><ellipse cx="0" cy="30" rx="24" ry="28" fill="${w}"/>${st(bs)}
+<ellipse cx="-18" cy="54" rx="13" ry="14" fill="${c}"/><ellipse cx="18" cy="54" rx="13" ry="14" fill="${c}"/><path d="M-22 66v-5M-14 66v-5M14 66v-5M22 66v-5" stroke="${d}" stroke-width="2" stroke-linecap="round"/>
+<circle cx="-26" cy="-60" r="11" fill="${c}"/><circle cx="26" cy="-60" r="11" fill="${c}"/><circle cx="-26" cy="-60" r="5.5" fill="#ffd8b0"/><circle cx="26" cy="-60" r="5.5" fill="#ffd8b0"/>
+<circle cx="0" cy="-34" r="34" fill="${c}"/><ellipse cx="-13" cy="-18" rx="15" ry="12" fill="${w}"/><ellipse cx="13" cy="-18" rx="15" ry="12" fill="${w}"/>${st(hs)}
+${eyes}<path d="M-6 -28h12l-6 7z" fill="#e57373"/>${mouth}
+<g fill="${d}"><circle cx="-17" cy="-18" r="1.3"/><circle cx="-21" cy="-14" r="1.3"/><circle cx="17" cy="-18" r="1.3"/><circle cx="21" cy="-14" r="1.3"/></g></g>`};
+const TGback=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="66" rx="62" ry="8" fill="#000" opacity=".14"/><path d="M0 60Q10 92 50 84" stroke="#f08a24" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="52" cy="84" r="6" fill="#2b1b10"/><ellipse cx="0" cy="22" rx="46" ry="44" fill="#f08a24"/><g stroke="#2b1b10" stroke-width="5" fill="none" stroke-linecap="round"><path d="M-30 0q10 6 0 14M30 0q-10 6 0 14M-34 28q12 6 2 16M34 28q-12 6 -2 16M0 -6v18M-14 50q6 4 0 10M14 50q-6 4 0 10"/></g><circle cx="0" cy="-34" r="34" fill="#f08a24"/><g stroke="#2b1b10" stroke-width="5" fill="none" stroke-linecap="round"><path d="M-14 -62q4 10 0 18M14 -62q-4 10 0 18M0 -66v14M-30 -30q8 2 10 10M30 -30q-8 2 -10 10"/></g><circle cx="-26" cy="-60" r="13" fill="#2b1b10"/><circle cx="26" cy="-60" r="13" fill="#2b1b10"/><circle cx="-26" cy="-60" r="5.5" fill="#fff"/><circle cx="26" cy="-60" r="5.5" fill="#fff"/></g>`;
+
+const OC=(x,y,s,o={})=>{const c=o.c||'#ef6c4f',l=o.l||'#ffccbc';let arms='';
+[[-82,40],[-72,72],[-46,90],[-16,98],[16,98],[46,90],[72,72],[82,40]].forEach(([ex,ey],i)=>{const sx=-28+i*8,sy=18,cx=sx*1.6+(i%2?10:-10),cy=60;arms+=`<path d="M${sx} ${sy}Q${cx} ${cy} ${ex} ${ey}" stroke="${c}" stroke-width="13" fill="none" stroke-linecap="round"/>`;[.5,.7,.88].forEach(t=>{const px=(1-t)**2*sx+2*(1-t)*t*cx+t*t*ex,py=(1-t)**2*sy+2*(1-t)*t*cy+t*t*ey;arms+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3" fill="${l}"/>`})});
+return `<g transform="translate(${x} ${y}) rotate(${o.r||0}) scale(${s})">${arms}<ellipse cx="0" cy="-14" rx="40" ry="44" fill="${c}"/><ellipse cx="-14" cy="-38" rx="12" ry="8" fill="#fff" opacity=".22"/><circle cx="-15" cy="-2" r="10" fill="#fff"/><circle cx="15" cy="-2" r="10" fill="#fff"/><circle cx="-13" cy="0" r="5" fill="#1b1b1b"/><circle cx="17" cy="0" r="5" fill="#1b1b1b"/><circle cx="-11" cy="-2" r="1.6" fill="#fff"/><circle cx="19" cy="-2" r="1.6" fill="#fff"/><path d="M-9 14q9 7 18 0" stroke="#5d1f12" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="-26" cy="10" r="5" fill="#fff" opacity=".25"/><circle cx="26" cy="10" r="5" fill="#fff" opacity=".25"/></g>`};
+const crab=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-22 4l-12 8M-22 10l-10 12M22 4l12 8M22 10l10 12" stroke="#e53935" stroke-width="4" stroke-linecap="round"/><path d="M-20 -6Q-36 -20 -30 -30M20 -6Q36 -20 30 -30" stroke="#e53935" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="-30" cy="-32" r="7" fill="#e53935"/><circle cx="30" cy="-32" r="7" fill="#e53935"/><ellipse rx="24" ry="15" fill="#ef5350"/><circle cx="-7" cy="-12" r="4" fill="#fff"/><circle cx="7" cy="-12" r="4" fill="#fff"/><circle cx="-7" cy="-12" r="2" fill="#111"/><circle cx="7" cy="-12" r="2" fill="#111"/></g>`;
+
+const FL=(x,y,s,o={})=>{const c=o.c||'#f48fb1',d=o.d||'#e05592',lg=o.lg||'#ef6f9e';
+const legs=o.one?`<path d="M2 22V122M2 122h14" stroke="${lg}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-6 22L-22 60L-2 68" stroke="${lg}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+:`<path d="M-2 22L-12 72L-2 122h12M10 22L0 72L10 122h12" stroke="${lg}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-12" cy="72" r="3.5" fill="${lg}"/><circle cx="0" cy="72" r="3.5" fill="${lg}"/>`;
+const head=o.down?`<path d="M30 -8C78 -46 90 20 70 70" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="68" cy="80" r="11" fill="${c}"/><path d="M72 86Q76 108 62 104L62 98Q68 98 66 88Z" fill="#fff"/><path d="M63 100Q72 106 70 99Z" fill="#212121"/><circle cx="63" cy="76" r="2.3" fill="#212121"/>`
+:`<path d="M30 -8C56 -28 18 -70 42 -100" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="46" cy="-104" r="12" fill="${c}"/><path d="M53 -110Q74 -106 72 -90L64 -92Q64 -100 53 -98Z" fill="#fff"/><path d="M67 -98Q74 -96 72 -90L64 -92Z" fill="#212121"/><circle cx="47" cy="-107" r="2.5" fill="#212121"/>`;
+return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="6" cy="124" rx="26" ry="4" fill="#000" opacity=".12"/>${legs}<path d="M-38 -6Q-62 -4 -58 12Q-44 8 -34 6Z" fill="${d}"/><ellipse cx="0" cy="0" rx="40" ry="25" fill="${c}"/><ellipse cx="-6" cy="-3" rx="25" ry="13" fill="${d}" opacity=".55"/>${head}</g>`};
+const chick=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="20" ry="16" fill="#bdbdbd"/><circle cx="16" cy="-14" r="10" fill="#c7c7c7"/><path d="M24 -15l10 3l-10 3z" fill="#424242"/><circle cx="18" cy="-17" r="2" fill="#212121"/><ellipse cx="-6" cy="-2" rx="9" ry="6" fill="#a8a8a8"/></g>`;
+
+const PG=(x,y,s,o={})=>`<g transform="translate(${x} ${y}) rotate(${o.r||0}) scale(${s})">${o.r?'':'<ellipse cx="0" cy="52" rx="40" ry="6" fill="#000" opacity=".14"/>'}<ellipse cx="-12" cy="48" rx="12" ry="5" fill="#ff9800"/><ellipse cx="12" cy="48" rx="12" ry="5" fill="#ff9800"/><ellipse cx="-33" cy="6" rx="9" ry="26" fill="#263238" transform="rotate(16 -33 6)"/><ellipse cx="33" cy="6" rx="9" ry="26" fill="#263238" transform="rotate(-16 33 6)"/><ellipse cx="0" cy="0" rx="34" ry="48" fill="#263238"/><ellipse cx="0" cy="14" rx="24" ry="32" fill="#fff"/>${o.e?'<ellipse cx="-21" cy="-16" rx="6" ry="10" fill="#ffb300"/><ellipse cx="21" cy="-16" rx="6" ry="10" fill="#ffb300"/>':''}<circle cx="-11" cy="-28" r="5.5" fill="#fff"/><circle cx="11" cy="-28" r="5.5" fill="#fff"/><circle cx="-10" cy="-27" r="3" fill="#111"/><circle cx="12" cy="-27" r="3" fill="#111"/><path d="M-6 -20h12l-6 9z" fill="#ff9800"/><circle cx="-15" cy="-6" r="4" fill="#ff8a80" opacity=".4"/><circle cx="15" cy="-6" r="4" fill="#ff8a80" opacity=".4"/><ellipse cx="-10" cy="-40" rx="8" ry="4" fill="#fff" opacity=".15"/></g>`;
+
+const OW=(x,y,s,o={})=>{const c=o.c||'#8d6e63',d=o.d||'#5d4037',f=o.f||'#efe4d8';
+const eyes=o.z?`<path d="M-24 -38q9 6 18 0M6 -38q9 6 18 0" stroke="#3e2723" stroke-width="3" fill="none" stroke-linecap="round"/>`:`<circle cx="-15" cy="-38" r="11" fill="#ffca28"/><circle cx="15" cy="-38" r="11" fill="#ffca28"/><circle cx="-15" cy="-38" r="6" fill="#111"/><circle cx="15" cy="-38" r="6" fill="#111"/><circle cx="-13" cy="-40" r="2" fill="#fff"/><circle cx="17" cy="-40" r="2" fill="#fff"/>`;
+const wings=o.fly?`<path d="M-26 -4Q-100 -70 -150 -14Q-104 -16 -76 14Q-52 30 -26 26Z" fill="${d}"/><path d="M26 -4Q100 -70 150 -14Q104 -16 76 14Q52 30 26 26Z" fill="${d}"/><path d="M-60 -22L-110 -16M-50 -8L-92 4M60 -22L110 -16M50 -8L92 4" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`:'';
+const side=o.fly?'':`<ellipse cx="-36" cy="16" rx="14" ry="36" fill="${d}"/><ellipse cx="36" cy="16" rx="14" ry="36" fill="${d}"/>`;
+return `<g transform="translate(${x} ${y}) scale(${s})">${o.fly?'':'<ellipse cx="0" cy="64" rx="44" ry="6" fill="#000" opacity=".18"/>'}${wings}<ellipse cx="0" cy="12" rx="40" ry="50" fill="${c}"/><ellipse cx="0" cy="24" rx="26" ry="34" fill="${f}"/><g stroke="${c}" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M-10 10l4 4l4 -4M4 10l4 4l4 -4M-14 26l4 4l4 -4M0 26l4 4l4 -4M-6 42l4 4l4 -4"/></g>${side}<path d="M-30 -58L-38 -84L-14 -66Z" fill="${c}"/><path d="M30 -58L38 -84L14 -66Z" fill="${c}"/><ellipse cx="0" cy="-38" rx="38" ry="32" fill="${c}"/><circle cx="-15" cy="-38" r="16" fill="${f}"/><circle cx="15" cy="-38" r="16" fill="${f}"/>${eyes}<path d="M-5 -30h10l-5 11z" fill="#ff8f00"/>${o.fly?'':'<path d="M-14 60l-4 6M-10 60v7M-6 60l4 6M6 60l-4 6M10 60v7M14 60l4 6" stroke="#ff8f00" stroke-width="3" stroke-linecap="round"/>'}</g>`};
+const mouse=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-16 2Q-32 8 -36 -4" stroke="#9e9e9e" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse rx="17" ry="11" fill="#9e9e9e"/><circle cx="15" cy="-4" r="8" fill="#9e9e9e"/><circle cx="12" cy="-12" r="5" fill="#bdbdbd"/><circle cx="19" cy="-6" r="1.7" fill="#111"/><circle cx="23" cy="-3" r="1.6" fill="#f48fb1"/></g>`;
+
+const BF=(x,y,s,o={})=>{const c=o.c||'#ff9800',e=o.e||'#3e2723',p=o.p||'#fff';const up='M0 -4C18 -42 62 -46 58 -14C56 4 30 6 0 2Z',lo='M0 4C26 6 46 22 36 42C26 56 6 38 0 10Z';
+const wing=`<path d="${up}" fill="${c}" stroke="${e}" stroke-width="4" stroke-linejoin="round"/><path d="${lo}" fill="${c}" stroke="${e}" stroke-width="4" stroke-linejoin="round"/>${o.v?`<path d="M2 0L40 -30M2 1L48 -10M2 8L30 36M2 6L40 22" stroke="${e}" stroke-width="2"/>`:''}<circle cx="44" cy="-24" r="4" fill="${p}"/><circle cx="51" cy="-12" r="3" fill="${p}"/><circle cx="30" cy="36" r="3.5" fill="${p}"/>`;
+return `<g transform="translate(${x} ${y}) rotate(${o.r||0}) scale(${s})"><g>${wing}</g><g transform="scale(-1 1)">${wing}</g><ellipse cx="0" cy="6" rx="4.5" ry="22" fill="#3e2723"/><circle cx="0" cy="-18" r="6" fill="#3e2723"/><path d="M-2 -22Q-8 -40 -16 -46M2 -22Q8 -40 16 -46" stroke="#3e2723" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="-16" cy="-46" r="3" fill="#3e2723"/><circle cx="16" cy="-46" r="3" fill="#3e2723"/></g>`};
+const CAT=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">${[-36,-24,-12,0,12,24].map((cx,i)=>`<circle cx="${cx}" cy="${i%2?-3:0}" r="10" fill="${i%2?'#7cb342':'#9ccc65'}"/><circle cx="${cx}" cy="${i%2?-6:-3}" r="2.5" fill="#fdd835"/>`).join('')}<circle cx="38" cy="-6" r="12" fill="#8bc34a"/><circle cx="42" cy="-9" r="3" fill="#111"/><path d="M41 -1q4 3 7 0" stroke="#33691e" stroke-width="2" fill="none"/><path d="M34 -16l-4 -10M42 -17l2 -11" stroke="#33691e" stroke-width="2.5" stroke-linecap="round"/></g>`;
+const CHR=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-34 -40H34" stroke="#795548" stroke-width="6" stroke-linecap="round"/><path d="M0 -40V-32" stroke="#6d4c41" stroke-width="3"/><path d="M0 -32C16 -26 18 6 0 30C-18 6 -16 -26 0 -32Z" fill="#81c784"/><path d="M-10 -8h20" stroke="#ffd54f" stroke-width="2.5" stroke-dasharray="2 4"/><ellipse cx="-5" cy="-14" rx="3" ry="8" fill="#fff" opacity=".3"/></g>`;
+
+const BE=(x,y,s,o={})=>`<g transform="translate(${x} ${y}) rotate(${o.r||0}) scale(${s})"><ellipse cx="-6" cy="-22" rx="15" ry="10" fill="#e3f2fd" opacity=".9" stroke="#90caf9" transform="rotate(-25 -6 -22)"/><ellipse cx="10" cy="-24" rx="15" ry="10" fill="#e3f2fd" opacity=".9" stroke="#90caf9" transform="rotate(20 10 -24)"/><path d="M-25 0H-37" stroke="#212121" stroke-width="4" stroke-linecap="round"/><ellipse cx="0" cy="0" rx="27" ry="19" fill="#fdd835"/><path d="M-8 -18Q-14 0 -8 18M8 -18Q2 0 8 18" stroke="#212121" stroke-width="7" fill="none"/>${o.pol?'<circle cx="-15" cy="9" r="3.5" fill="#ff8f00"/><circle cx="1" cy="13" r="3.5" fill="#ff8f00"/><circle cx="16" cy="8" r="3.5" fill="#ff8f00"/>':''}<circle cx="27" cy="-4" r="13" fill="#3e2723"/><circle cx="31" cy="-7" r="4.5" fill="#fff"/><circle cx="32" cy="-7" r="2.4" fill="#111"/><path d="M28 2q4 3 8 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M24 -16Q22 -28 16 -32M30 -16Q34 -28 40 -30" stroke="#3e2723" stroke-width="2.5" fill="none" stroke-linecap="round"/>${o.q?'<path d="M16 -17l3 -12l6 7l5 -10l5 10l6 -7l2 12z" fill="#ffc107" stroke="#e08e0b" stroke-width="1.5" stroke-linejoin="round"/>':''}</g>`;
+const hive=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="64" rx="58" ry="7" fill="#000" opacity=".13"/>${[[50,56],[30,52],[10,46],[-10,38],[-28,26]].map(([b,r])=>`<ellipse cx="0" cy="${b}" rx="${r}" ry="14" fill="#ffb74d" stroke="#e08e0b" stroke-width="3"/>`).join('')}<ellipse cx="0" cy="50" rx="12" ry="9" fill="#5d4037"/></g>`;
+
+const SF=(x,y,s,o={})=>{let seeds='';const n=o.n||120,R=31;for(let i=1;i<=n;i++){const r=R*Math.sqrt(i/n),a=i*2.39996;seeds+=`<circle cx="${(r*Math.cos(a)).toFixed(1)}" cy="${(r*Math.sin(a)).toFixed(1)}" r="1.8" fill="#a1887f"/>`}
+let pet='';for(let k=0;k<20;k++)pet+=`<ellipse cx="0" cy="-48" rx="10" ry="22" fill="${k%2?'#fbc02d':'#f9a825'}" transform="rotate(${k*18})"/>`;
+const h=o.h||0,stem=h?`<path d="M0 30V${h}" stroke="#558b2f" stroke-width="10" stroke-linecap="round"/><ellipse cx="-30" cy="${h*.55}" rx="30" ry="13" fill="#7cb342" transform="rotate(-25 -30 ${h*.55})"/><ellipse cx="30" cy="${h*.75}" rx="30" ry="13" fill="#689f38" transform="rotate(25 30 ${h*.75})"/>`:'';
+return `<g transform="translate(${x} ${y}) scale(${s})">${stem}<g transform="rotate(${o.r||0}) scale(${o.sx||1} 1)">${pet}<circle r="34" fill="#5d4037"/>${seeds}</g></g>`};
+
+const TR=(x,y,s,o={})=>{const cs=o.cs||['#43a047','#4caf50','#388e3c','#66bb6a','#43a047'];return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="2" rx="70" ry="9" fill="#000" opacity=".14"/><path d="M-14 0Q-10 -50 -12 -100H12Q10 -50 14 0Q24 4 30 2H-30Q-24 4 -14 0Z" fill="#795548"/><path d="M-4 -60L-30 -96M4 -70L28 -100" stroke="#795548" stroke-width="8" stroke-linecap="round"/>${[[-42,-112,40],[42,-112,40],[0,-146,50],[-22,-92,36],[24,-90,36]].map(([a,b,r],i)=>`<circle cx="${a}" cy="${b}" r="${r}" fill="${cs[i%cs.length]}"/>`).join('')}<circle cx="-14" cy="-152" r="20" fill="#fff" opacity=".12"/>${o.x||''}</g>`};
+const AUT1=['#fbc02d','#ff9800','#f9a825','#ffb300','#fb8c00'],AUT2=['#e53935','#c62828','#ef5350','#d84315','#e64a19'];
+
+/* ---------- inner details ---------- */
+const scalesIn=(cx,cy)=>{let s=`<circle cx="${cx}" cy="${cy}" r="56" fill="#6a1b9a"/>`;for(let row=-6;row<=6;row++)for(let col=-6;col<=6;col++){const x=cx+col*11+(row%2?5.5:0),y=cy+row*8;if(Math.hypot(x-cx,y-cy)<50)s+=`<ellipse cx="${x}" cy="${y}" rx="6.5" ry="5.5" fill="${['#ab47bc','#ce93d8','#8e24aa'][(row+col+30)%3]}" stroke="#4a148c" stroke-width="1"/>`}return s};
+const floretsIn=(cx,cy)=>{let s=`<circle cx="${cx}" cy="${cy}" r="54" fill="#5d4037"/>`;for(let row=-5;row<=5;row++)for(let col=-5;col<=5;col++){const x=cx+col*13+(row%2?6.5:0),y=cy+row*11;if(Math.hypot(x-cx,y-cy)<46)s+=flw(x,y,3.4,'#ffca28')}return s};
+const compound=cx=>{let s='';for(let y=125;y<=225;y+=8)for(let x=cx-26;x<=cx+26;x+=8){if(((x-cx)/26)**2+((y-175)/52)**2<1)s+=`<circle cx="${x}" cy="${y}" r="2.6" fill="#454545"/>`}return s};
+const seedPile=()=>{let s='';[[290,262,20],[310,262,-15],[330,262,30],[350,262,-25],[300,246,-35],[320,246,10],[340,246,40],[310,230,-10],[330,230,25],[320,216,0]].forEach(([a,b,r])=>{s+=`<g transform="translate(${a} ${b}) rotate(${r})"><path d="M0 -11C7 -4 7 6 0 11C-7 6 -7 -4 0 -11Z" fill="#37474f"/><path d="M0 -9V9" stroke="#eceff1" stroke-width="1.6"/></g>`});return s};
+const house=()=>`<rect x="242" y="172" width="100" height="90" fill="#ef9a9a"/><path d="M230 174L292 120L354 174Z" fill="#8d6e63"/><rect x="280" y="216" width="24" height="46" fill="#6d4c41"/><rect x="254" y="186" width="22" height="20" fill="#bbdefb"/><rect x="308" y="186" width="22" height="20" fill="#bbdefb"/>`;
+
+/* ---------- pictures for the new topics ---------- */
+Object.assign(P,{
+ bearCover:()=>`${forest()}${BR(200,182,1.15)}`,
+ bearDen:()=>`${den()}${BR(200,196,.85,{z:1})}${lab(310,110,'Zzz')}`,
+ bearCub:()=>`${forest()}${BR(140,180,1.1)}${BR(300,236,.32)}<path d="M300 196V210" stroke="#37474f" stroke-width="3" stroke-linecap="round" marker-end="url(#arrd)"/>${lab(300,180,'tiny cub!')}`,
+ bearNose:()=>`${meadow()}${BR(120,182,1)}${honey(315,226,1.2)}<g stroke="#ff9800" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-dasharray="2 9"><path d="M285 196Q240 176 215 168Q190 160 160 160"/><path d="M292 182Q252 152 222 148Q192 144 165 152"/><path d="M302 172Q262 128 228 130Q198 132 170 146"/></g>${lab(250,60,'sniff sniff!')}`,
+ bearPolar:()=>`${ice()}${BR(165,162,1.05,{c:'#f4efe1',m:'#fffaf0',d:'#9e9479'})}${mag(308,108,38,'<circle cx="308" cy="108" r="34" fill="#263238"/><path d="M294 90l6 14M308 86l2 16M320 92l-4 14M298 116l6 12M316 118l-2 12" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>')}${lab(308,42,'black skin!')}`,
+ bearFish:()=>`${river()}${BR(150,170,1)}<path d="M70 226Q150 212 240 228V248H70Z" fill="#3f93bf" opacity=".85"/>${fish(292,118,1.2,-30)}${[[262,166],[278,182],[304,172]].map(([a,b])=>drop(a,b,.7)).join('')}${lab(300,48,'splash!')}`,
+ bearPanda:()=>`${bamboo()}${BR(196,182,1.05,{c:'#fafafa',l:'#222',ea:'#222',ei:'#555',m:'#fff',hd:'#fafafa',d:'#555',pan:1})}<g transform="rotate(14 250 190)"><rect x="244" y="110" width="11" height="150" rx="5" fill="#9ccc65"/><path d="M244 150h11M244 200h11" stroke="#689f38" stroke-width="3"/><ellipse cx="268" cy="118" rx="18" ry="6" fill="#7cb342" transform="rotate(-30 268 118)"/><ellipse cx="232" cy="126" rx="16" ry="5" fill="#9ccc65" transform="rotate(25 232 126)"/></g>`,
+
+ tigerCover:()=>`${grass()}${TG(190,180,1.15)}`,
+ tigerBig:()=>`${grass()}${TG(140,176,1.15)}${TG(318,240,.36,{c:'#9e9e9e',w:'#eeeeee',plain:1})}${lab(320,182,'house cat')}`,
+ tigerStripes:()=>`${grass()}${TG(110,182,.85,{v:1})}${TG(290,182,.85,{v:2})}${lab(200,46,'all different!')}`,
+ tigerSwim:()=>`${grass()}${TG(200,178,1)}<path d="M0 182Q100 170 200 182T400 178V300H0Z" fill="url(#water)" opacity=".96"/><ellipse cx="200" cy="186" rx="70" ry="9" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3"/><path d="M60 232h40M280 252h60M150 276h50" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>${lab(200,40,'splish splash!')}`,
+ tigerRoar:()=>`${grass()}${TG(140,178,1.1,{roar:1})}<g stroke="#c8620e" stroke-width="5" fill="none" stroke-linecap="round"><path d="M215 144q14 20 0 40"/><path d="M240 126q26 38 0 76"/><path d="M265 108q38 56 0 112"/></g>${lab(320,60,'ROAR!')}`,
+ tigerEars:()=>`${grass()}${TGback(190,176,1.15)}<path d="M286 94L230 105" stroke="#37474f" stroke-width="3" stroke-linecap="round"/>${lab(322,86,'white spots')}`,
+ tigerCubs:()=>`${grass()}${TG(125,178,1.05)}${TG(286,244,.36,{z:1})}${TG(346,248,.33,{z:1})}`,
+
+ octoCover:()=>`${sea()}${OC(200,132,1.25)}`,
+ octoArms:()=>`${sea()}${OC(200,132,1.25)}${lab(330,40,'8 arms')}`,
+ octoHearts:()=>`${sea()}${OC(125,130,1)}${heart(268,104,1.8,'#e53935')}${heart(330,104,1.8,'#e53935')}${heart(299,150,1.8,'#e53935')}${drop(299,216,1.7,'#1e5bd8')}${lab(300,58,'3 hearts')}${lab(300,266,'blue blood')}`,
+ octoColour:()=>`${sea()}${OC(85,145,.6,{c:'#ef6c4f'})}${OC(200,145,.6,{c:'#8e5cc8',l:'#d1c4e9'})}${OC(315,145,.6,{c:'#9e9d24',l:'#f0f4c3'})}<g stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" marker-end="url(#arr)"><path d="M126 76Q142 62 158 76"/><path d="M241 76Q257 62 273 76"/></g>`,
+ octoInk:()=>`${sea()}<g fill="#1d2733" opacity=".9">${[[130,200,40],[90,222,30],[172,226,32],[122,244,34],[80,190,22],[162,180,24]].map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}"/>`).join('')}</g>${OC(290,108,.72,{r:30})}<path d="M200 160q20 -10 40 -30M216 176q20 -12 36 -30" stroke="#fff" stroke-width="3" stroke-opacity=".6" fill="none" stroke-linecap="round"/>${lab(110,70,'squirt!')}`,
+ octoSqueeze:()=>`${sea()}${OC(200,118,.85)}<path d="M0 300V190Q70 160 150 200Q185 222 192 300Z" fill="#6d7b84"/><path d="M400 300V180Q330 150 255 196Q215 222 208 300Z" fill="#5f6d76"/><path d="M30 208q40 -20 80 0M298 198q40 -20 70 0" stroke="#8d9aa2" stroke-width="4" fill="none" stroke-linecap="round"/>${lab(200,30,'no bones!')}`,
+ octoJar:()=>`${sea()}${crab(200,228,1)}<rect x="140" y="170" width="120" height="88" rx="18" fill="#e1f5fe" opacity=".45" stroke="#fff" stroke-width="4"/><rect x="132" y="156" width="136" height="20" rx="7" fill="#ffb300"/>${OC(200,92,.62)}${lab(330,60,'clever!')}`,
+
+ flamCover:()=>`${lake()}${FL(300,170,.55,{one:1})}${FL(170,146,.85)}`,
+ flamPink:()=>`${lake()}${FL(140,146,.85)}${[[270,232],[300,248],[332,230],[290,270],[346,262]].map(([a,b])=>shrimp(a,b)).join('')}${lab(305,200,'tiny shrimp')}`,
+ flamLeg:()=>`${lake()}${FL(180,140,.9,{one:1})}${lab(320,120,'one leg!')}`,
+ flamDown:()=>`${lake()}${FL(150,140,.9,{down:1})}<ellipse cx="213" cy="184" rx="22" ry="5" fill="none" stroke="#fff" stroke-width="2.5" opacity=".8"/>${lab(310,90,'upside down!')}`,
+ flamAnkle:()=>`${lake()}${FL(170,140,.9)}<path d="M276 196L164 205" stroke="#37474f" stroke-width="3" stroke-linecap="round"/>${lab(310,194,'ankle!')}`,
+ flamGroup:()=>`${lake()}${[[60,176,.45],[130,166,.5],[205,178,.45],[272,168,.5],[345,176,.45]].map(([a,b,s],i)=>FL(a,b,s,i===2?{one:1}:i===3?{down:1}:{})).join('')}`,
+ flamChick:()=>`${lake()}${FL(140,146,.85)}<path d="M236 262Q290 226 344 262Z" fill="#8d6e63"/><ellipse cx="290" cy="246" rx="38" ry="8" fill="#a1887f"/>${chick(290,228,1.15)}${lab(290,180,'fluffy chick')}`,
+
+ pengCover:()=>`${ice()}${PG(170,148,1.2,{e:1})}${PG(270,170,.7,{e:1})}`,
+ pengSwim:()=>`${sea()}${PG(200,140,1,{r:-70})}${[[268,170,6],[286,182,4],[300,166,5],[318,180,3]].map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}" fill="none" stroke="#fff" stroke-width="2"/>`).join('')}<path d="M240 196h40M250 212h30" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>${lab(320,50,'zoom!')}`,
+ pengDad:()=>`${ice()}${PG(185,150,1.3,{e:1})}<ellipse cx="185" cy="212" rx="16" ry="19" fill="#fffde7" stroke="#d7ccc8" stroke-width="2"/><path d="M286 196L208 210" stroke="#37474f" stroke-width="3" stroke-linecap="round"/>${lab(318,192,'egg!')}`,
+ pengHuddle:()=>`${ice()}${[[120,150],[170,140],[220,145],[270,152],[145,180],[195,175],[245,182]].map(([a,b])=>PG(a,b,.62,{e:1})).join('')}${lab(200,52,'huddle!')}`,
+ pengTall:()=>`${ice()}<path d="M40 84H360" stroke="#37474f" stroke-width="3" stroke-dasharray="8 8"/>${kid(130,215,130)}${PG(270,148,1.32,{e:1})}${lab(130,262,'you')}${lab(270,262,'emperor penguin')}`,
+ pengSlide:()=>`${ice()}${PG(170,176,1,{r:-90})}<path d="M228 160h40M232 176h52M228 192h40" stroke="#90a4ae" stroke-width="4" stroke-linecap="round"/>${lab(120,100,'wheee!')}`,
+ pengWarm:()=>`<rect width="400" height="300" fill="url(#warm)"/>${sun(320,60)}<rect y="170" width="400" height="130" fill="#4fb3d9"/><path d="M0 212Q60 182 140 198Q200 188 232 216V300H0Z" fill="#6d5d4b"/><path d="M0 236Q80 220 200 236V300H0Z" fill="#e8d3a0"/>${PG(110,186,.7)}${lab(300,140,'warm and sunny!')}`,
+
+ owlCover:()=>`${night()}${OW(200,172,1.05)}`,
+ owlTurn:()=>`${night()}${OW(200,172,1)}<path d="M146 152A60 60 0 1 1 254 152" stroke="#ffd54f" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="10 8" marker-end="url(#arr)"/>`,
+ owlEyes:()=>`${night()}${OW(200,190,1.7)}`,
+ owlFly:()=>`${night()}${OW(200,140,.95,{fly:1})}${lab(320,272,'shhh!')}`,
+ owlHear:()=>`${night()}${ground()}${OW(120,172,.9)}${mouse(320,268,1)}<g stroke="#ffd54f" stroke-width="4" fill="none" stroke-linecap="round"><path d="M290 268q-10 -14 0 -28"/><path d="M272 274q-18 -24 0 -48"/></g>${lab(330,200,'squeak!')}`,
+ owlPellet:()=>`${night()}${ground()}${OW(130,172,.9)}<ellipse cx="300" cy="272" rx="22" ry="12" fill="#9e9e9e"/><path d="M286 270l10 4M300 266l8 -2M306 276l8 2" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>${lab(300,200,'pellet')}`,
+ owlGroup:()=>`${night()}${[[60,206,.5],[130,200,.55],[200,206,.5],[270,200,.55],[340,206,.5]].map(([a,b,s],i)=>OW(a,b,s,i%2?{c:'#a1887f'}:{})).join('')}`,
+
+ bfCover:()=>`${garden()}${BF(190,140,1.3)}${BF(320,86,.5,{c:'#42a5f5'})}`,
+ bfCycle:()=>`<rect width="400" height="300" fill="#e3f4dd"/>${leaf(100,108,1.2,-10)}${[[88,100],[100,96],[112,100]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="5.5" fill="#fffde7" stroke="#c5e1a5" stroke-width="2"/>`).join('')}${CAT(294,108,.9)}${CHR(300,222,.8)}${BF(100,222,.7)}<g stroke="#37474f" stroke-width="4" fill="none" stroke-linecap="round" marker-end="url(#arrd)"><path d="M150 92Q200 70 240 90"/><path d="M300 132V176"/><path d="M252 230Q200 252 150 230"/><path d="M100 182V134"/></g>${lab(100,52,'eggs')}${lab(300,52,'caterpillar')}${lab(300,276,'chrysalis')}${lab(100,276,'butterfly')}`,
+ bfFeet:()=>`${garden()}${flw(200,215,30,'#f06292')}${BF(200,150,1.25,{c:'#ffb300'})}${lab(200,40,'taste test!')}`,
+ bfTongue:()=>`${garden()}${flw(300,215,22,'#ffb74d')}<path d="M130 104C150 64 192 64 206 98C220 140 250 182 296 210" stroke="#3e2723" stroke-width="3" fill="none" stroke-linecap="round"/>${BF(130,120,.85,{c:'#42a5f5'})}${lab(300,60,'straw tongue')}`,
+ bfScales:()=>`${garden()}${BF(105,150,1,{c:'#ab47bc'})}${mag(275,132,62,scalesIn(275,132))}${lab(240,272,'tiny scales')}`,
+ bfTrip:()=>`${meadow()}<path d="M20 260C120 120 220 280 380 70" stroke="#37474f" stroke-width="3.5" stroke-dasharray="8 9" fill="none" stroke-linecap="round"/>${[[90,182,.45,-20],[232,204,.45,10],[345,104,.5,30]].map(([a,b,s,r])=>BF(a,b,s,{c:'#ff8f00',v:1,r})).join('')}${lab(240,60,'long trip!')}`,
+ bfSun:()=>`${meadow()}${rays(58,54,46,64)}${leaf(190,238,2.3,-5)}${BF(190,176,1.15,{c:'#ef5350'})}${lab(310,110,'warming up')}`,
+
+ beeCover:()=>`${garden()}${hive(300,190,.9)}${flw(120,220,24,'#ba68c8')}${BE(150,130,1.3)}`,
+ beeHoney:()=>`${garden()}${flw(110,205,26,'#ba68c8')}${BE(112,140,1)}${honey(300,212,1.3)}<path d="M160 182Q220 150 255 190" stroke="#37474f" stroke-width="4" fill="none" stroke-linecap="round" marker-end="url(#arrd)"/>${lab(110,268,'nectar')}`,
+ beeDance:()=>`${comb(0)}<path d="M200 150C240 90 320 100 310 150C300 200 240 200 200 150C160 100 100 100 90 150C80 200 160 210 200 150" stroke="#7a4b00" stroke-width="4" stroke-dasharray="8 8" fill="none"/>${BE(200,150,1.1)}${BE(64,252,.55)}${BE(336,252,.55)}${lab(200,40,'waggle dance!')}`,
+ beeEyes:()=>`<rect width="400" height="300" fill="#fff3cd"/><circle cx="200" cy="168" r="100" fill="#fdd835"/><circle cx="200" cy="168" r="88" fill="#4e342e"/><path d="M182 84Q164 44 136 32M218 84Q236 44 264 32" stroke="#3e2723" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="135" cy="175" rx="30" ry="56" fill="#212121"/><ellipse cx="265" cy="175" rx="30" ry="56" fill="#212121"/>${compound(135)}${compound(265)}${[[178,114],[200,102],[222,114]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="9" fill="#111"/><circle cx="${a-3}" cy="${b-3}" r="2.5" fill="#fff" opacity=".7"/>`).join('')}<path d="M184 228q16 12 32 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M300 76L226 108" stroke="#37474f" stroke-width="3" stroke-linecap="round"/>${lab(320,66,'3 little eyes')}${lab(80,274,'2 big eyes')}`,
+ beeQueen:()=>`${comb(1)}${BE(200,142,1.35,{q:1})}${lab(90,60,'queen bee')}`,
+ beePollen:()=>`${garden()}${flw(70,205,22,'#f06292')}${flw(330,195,22,'#ffb74d')}<path d="M90 172Q200 60 310 166" stroke="#37474f" stroke-width="3" stroke-dasharray="7 8" fill="none"/>${BE(200,118,1,{pol:1})}${[[60,182],[80,178],[322,172],[342,176]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="3.5" fill="#ffb300"/>`).join('')}${lab(200,254,'pollen')}`,
+ beeBuzz:()=>`${garden()}<g stroke="#78909c" stroke-width="3" fill="none" stroke-linecap="round"><path d="M150 80q-14 -12 -6 -28M172 70q-6 -16 6 -28M230 72q10 -14 2 -30"/></g>${BE(190,152,1.6)}${lab(320,70,'bzzzz!')}`,
+
+ sunCover:()=>`${meadow()}${SF(150,120,.8,{h:240})}${SF(275,145,.65,{h:250})}`,
+ sunFollow:()=>`${meadow()}<path d="M70 44Q200 -24 340 52" stroke="#e65100" stroke-width="4" stroke-dasharray="8 9" fill="none" stroke-linecap="round" marker-end="url(#arrd)"/>${[[110,190,.5],[200,186,.55],[290,190,.5]].map(([a,b,s])=>SF(a,b,s,{h:230,r:-20,sx:.6})).join('')}${lab(200,104,'follow the sun')}`,
+ sunTall:()=>`${meadow()}${house()}${SF(120,70,.55,{h:430})}${lab(300,70,'so tall!')}`,
+ sunFlorets:()=>`${meadow()}${SF(120,150,1.25)}${mag(290,128,58,floretsIn(290,128))}${lab(250,272,'tiny flowers')}`,
+ sunSeeds:()=>`<rect width="400" height="300" fill="url(#warm)"/>${SF(150,150,1.55)}${seedPile()}${lab(322,176,'so many seeds!')}`,
+ sunBird:()=>`${meadow()}${SF(262,112,.9,{h:210})}${bird(140,130)}<ellipse cx="198" cy="117" rx="4" ry="6" fill="#37474f"/>`,
+ sunSpiral:()=>`<rect width="400" height="300" fill="#ffe082"/>${SF(200,150,2.6,{n:240})}${lab(326,274,'spirals!')}`,
+
+ treeCover:()=>`${meadow()}${TR(150,262,.95)}${TR(295,262,.7,{cs:AUT1})}`,
+ treeRings:()=>`${forest()}<path d="M110 165V245Q200 275 290 245V165Z" fill="#8d6e63"/><path d="M130 172V250M170 178V262M230 178V262M270 172V250" stroke="#6d4c41" stroke-width="3"/><ellipse cx="200" cy="165" rx="90" ry="40" fill="#e9bf86"/>${[1,2,3,4,5,6,7,8].map(k=>`<ellipse cx="200" cy="165" rx="${k*10.5}" ry="${(k*4.6).toFixed(1)}" fill="none" stroke="#b07a42" stroke-width="2.2"/>`).join('')}<ellipse cx="200" cy="165" rx="90" ry="40" fill="none" stroke="#5d4037" stroke-width="7"/>${lab(200,70,'count the rings!')}`,
+ treeAir:()=>`${meadow()}${TR(130,262,1.05)}<g stroke="#29b6f6" stroke-width="5" fill="none" stroke-linecap="round"><path d="M200 110q15 -15 30 0t30 0t30 0"/><path d="M210 150q15 -15 30 0t30 0t30 0"/></g>${kid(335,262,95)}${lab(300,60,'fresh air!')}`,
+ treeTall:()=>`<rect width="400" height="300" fill="url(#sky)"/>${cloud(330,36)}<rect x="250" y="80" width="90" height="230" fill="#90a4ae"/>${[0,1,2].map(i=>[0,1,2,3,4,5,6].map(j=>`<rect x="${262+i*24}" y="${94+j*26}" width="16" height="16" fill="#e3f2fd"/>`).join('')).join('')}<rect x="123" y="40" width="14" height="262" fill="#8d4e2b"/>${[0,1,2,3,4,5,6,7].map(i=>{const y=14+i*30,w=14+i*7;return `<path d="M130 ${y}L${130+w} ${y+44}H${130-w}Z" fill="${i%2?'#2e6b3a':'#357a42'}"/>`}).join('')}<path d="M0 286Q200 276 400 286V300H0Z" fill="#7cb342"/>${lab(56,190,'redwood')}${lab(295,58,'building')}`,
+ treeOld:()=>`${meadow()}<path d="M200 264C180 222 228 198 206 152C194 126 222 106 232 86" stroke="#8d6e63" stroke-width="28" fill="none" stroke-linecap="round"/><path d="M206 162C180 142 160 140 140 118M222 112C250 102 270 104 290 92M200 262C186 270 170 270 160 266M204 262C220 270 236 270 246 266" stroke="#8d6e63" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M198 242C190 222 214 202 204 172M224 120C214 110 222 100 228 92" stroke="#a1887f" stroke-width="5" fill="none" stroke-linecap="round"/>${[[140,110,22],[128,96,16],[232,74,24],[292,86,20],[306,76,14]].map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}" fill="#33691e"/>`).join('')}${lab(200,40,'very, very old!')}`,
+ treeAutumn:()=>`${meadow()}${TR(78,262,.62)}${TR(200,262,.75,{cs:AUT1})}${TR(322,262,.62,{cs:AUT2})}${[[250,200,'#ff9800',30],[268,244,'#e53935',-20],[150,232,'#fbc02d',50],[362,212,'#e64a19',10],[336,272,'#ffb300',-40],[120,268,'#ef5350',20]].map(([a,b,c,r])=>`<ellipse cx="${a}" cy="${b}" rx="7" ry="4" fill="${c}" transform="rotate(${r} ${a} ${b})"/>`).join('')}`,
+ treeHome:()=>`${meadow()}${TR(200,285,1.2,{x:`<ellipse cx="-4" cy="-62" rx="10" ry="14" fill="#3e2723"/><circle cx="-8" cy="-64" r="3" fill="#ffca28"/><circle cx="1" cy="-64" r="3" fill="#ffca28"/><ellipse cx="38" cy="-104" rx="5" ry="4" fill="#81d4fa"/><ellipse cx="50" cy="-104" rx="5" ry="4" fill="#81d4fa"/><path d="M22 -102Q44 -86 66 -102Q60 -92 44 -92Q28 -92 22 -102Z" fill="#8d6e63"/>${lady(-50,-122)}${lady(30,-168)}${lady(-20,-150)}${lady(60,-130)}`})}<g transform="translate(325 92) scale(.6)">${bird(0,0)}</g>`
+});
+const T={
+ frogs:{name:'Frogs',cover:'frogCover',facts:[
+  {p:'lifecycle',h:'Frogs start as tiny eggs',t:'The eggs hatch into tadpoles. Tadpoles swim with their tails. Then they grow legs and turn into frogs!'},
+  {p:'skin',h:'Frogs drink with their skin',t:'Frogs don’t sip water with their mouths. They soak it up through their skin, like a sponge!'},
+  {p:'tongue',h:'Zap goes the tongue!',t:'A frog has a long, sticky tongue. It shoots out super fast to catch a bug.'},
+  {p:'gulp',h:'Frogs blink to swallow',t:'When a frog swallows, its eyes sink down into its head. They help push the food down. Gulp!'},
+  {p:'jump',h:'Frogs are super jumpers',t:'Strong back legs work like springs. Some frogs can jump about 20 times their own length!'},
+  {p:'dart',h:'Bright colours say “Don’t eat me!”',t:'Poison dart frogs are bright blue, yellow or red. Their colours warn hungry animals to stay away. We look, but we don’t touch!'},
+  {p:'glass',h:'Some frogs are see-through',t:'Glass frogs have a clear tummy. Look underneath and you can see their tiny heart beating!'},
+  {p:'freeze',h:'The frog that freezes',t:'In winter, the wood frog freezes like an ice cube. In spring, it warms up and hops away!'},
+  {p:'army',h:'A group of frogs is called an army',t:'Can you count all the frogs in this army?'}],
+  quiz:[
+  {p:'lifecycle',q:'Do tadpoles have tails?',a:true,why:'Tadpoles swim with their tails.'},
+  {p:'skin',q:'Do frogs drink water with their mouths?',a:false,why:'Frogs soak up water through their skin.'},
+  {p:'glass',q:'Can you see a glass frog’s heart?',a:true,why:'Its clear tummy lets you see its heart.'},
+  {p:'freeze',q:'Can a wood frog freeze in winter?',a:true,why:'It freezes, then wakes up in spring.'}]},
+ berries:{name:'Berries',cover:'berryCover',facts:[
+  {p:'bloom',h:'Berries grow from flowers',t:'A strawberry plant grows a white flower. The flower turns into a little green berry. Then it ripens and turns red!'},
+  {p:'seeds',h:'Seeds on the outside!',t:'A strawberry wears its seeds on the outside. One strawberry has about 200 seeds!'},
+  {p:'banana',h:'A banana is a berry!',t:'Scientists say bananas are berries, but strawberries are not! Silly, isn’t it?'},
+  {p:'birds',h:'Birds help plant berries',t:'Birds gobble up berries. Later the seeds come out in their poo, and new plants grow!'},
+  {p:'bounce',h:'Cranberries bounce and float',t:'Cranberries have little pockets of air inside. They bounce like balls and float on water!'},
+  {p:'rasp',h:'A raspberry is lots of tiny balls',t:'Each little bump is called a drupelet. Every drupelet has its own tiny seed inside.'},
+  {p:'blue',h:'Blueberries wear a dusty coat',t:'The pale, powdery coat on a blueberry is called bloom. It helps keep the berry fresh. Look for the little star on top!'},
+  {p:'safe',h:'Always ask a grown-up first',t:'Some wild berries are poisonous. Never eat a berry you find outside unless a grown-up says it is safe.'}],
+  quiz:[
+  {p:'banana',q:'Is a banana a berry?',a:true,why:'Scientists say bananas are berries!'},
+  {p:'seeds',q:'Are a strawberry’s seeds on the outside?',a:true,why:'It has about 200 seeds on the outside.'},
+  {p:'bounce',q:'Do cranberries sink in water?',a:false,why:'Air pockets make them float.'},
+  {p:'safe',q:'Is it OK to eat any berry you find outside?',a:false,why:'Always ask a grown-up first.'}]}
+};
+const MORE={
+ bears:{name:'Bears',cover:'bearCover',facts:[
+  {p:'bearDen',h:'Bears sleep all winter',t:'Many bears curl up in a cosy den for the winter. They can go for months without eating!'},
+  {p:'bearCub',h:'Baby bears are tiny',t:'A newborn black bear cub weighs about as much as a tin of beans. It grows big and strong on mum’s milk.'},
+  {p:'bearNose',h:'Super sniffers',t:'A bear’s nose is even better than a dog’s. It can smell food from far, far away!'},
+  {p:'bearPolar',h:'Polar bears have black skin',t:'Under their thick white fur, polar bears have black skin. It may help them soak up warmth from the sun.'},
+  {p:'bearFish',h:'Bears go fishing',t:'Brown bears stand in rivers and catch jumping salmon with their paws and mouths!'},
+  {p:'bearPanda',h:'Pandas are bears too',t:'Giant pandas munch bamboo for about 12 hours every day. That’s a lot of chewing!'}],
+  quiz:[
+  {p:'bearDen',q:'Do some bears sleep through the winter?',a:true,why:'They curl up in a cosy den for months.'},
+  {p:'bearPolar',q:'Is a polar bear’s skin white?',a:false,why:'Its fur looks white, but its skin is black!'},
+  {p:'bearPanda',q:'Are giant pandas bears?',a:true,why:'Pandas are bears that love bamboo.'}]},
+ tigers:{name:'Tigers',cover:'tigerCover',facts:[
+  {p:'tigerBig',h:'The biggest cats in the world',t:'Tigers are the biggest of all the cats. A big tiger can weigh as much as three grown-ups!'},
+  {p:'tigerStripes',h:'No two tigers are the same',t:'Every tiger has its very own stripe pattern, just like your fingerprints!'},
+  {p:'tigerSwim',h:'Tigers love to swim',t:'Lots of cats hate getting wet, but tigers love water. They swim to cool down on hot days.'},
+  {p:'tigerRoar',h:'A mighty ROAR!',t:'A tiger’s roar is so loud it can be heard about 3 kilometres away. That’s a long walk!'},
+  {p:'tigerEars',h:'Spots on their ears',t:'Tigers have white spots on the backs of their ears. They might look like eyes to anything behind them!'},
+  {p:'tigerCubs',h:'Sleepy tiger cubs',t:'Tiger cubs are born with their eyes shut. They stay close to mum and drink her milk.'}],
+  quiz:[
+  {p:'tigerBig',q:'Are tigers the biggest cats?',a:true,why:'They’re the biggest cats in the world.'},
+  {p:'tigerStripes',q:'Do all tigers have the same stripes?',a:false,why:'Every tiger’s stripes are different.'},
+  {p:'tigerSwim',q:'Can tigers swim?',a:true,why:'Tigers love to swim and cool off.'}]},
+ octopuses:{name:'Octopuses',cover:'octoCover',facts:[
+  {p:'octoArms',h:'Eight bendy arms',t:'An octopus has eight arms covered in suckers. It can even taste things with its suckers!'},
+  {p:'octoHearts',h:'Three hearts!',t:'An octopus has three hearts, and its blood is blue!'},
+  {p:'octoColour',h:'Colour changers',t:'An octopus can change colour in the blink of an eye to hide, or to show how it feels.'},
+  {p:'octoInk',h:'Squirt!',t:'If a hungry fish comes near, an octopus squirts a cloud of dark ink and zooms away.'},
+  {p:'octoSqueeze',h:'No bones at all',t:'An octopus has no bones, so it can squeeze through tiny gaps between rocks.'},
+  {p:'octoJar',h:'Clever octopuses',t:'Octopuses are super clever. Some have learned how to open jars to get a snack inside!'}],
+  quiz:[
+  {p:'octoArms',q:'Does an octopus have eight arms?',a:true,why:'Eight bendy arms covered in suckers.'},
+  {p:'octoHearts',q:'Does an octopus have just one heart?',a:false,why:'It has three hearts!'},
+  {p:'octoColour',q:'Can an octopus change colour?',a:true,why:'It changes colour to hide.'}]},
+ flamingos:{name:'Flamingos',cover:'flamCover',facts:[
+  {p:'flamPink',h:'Pink from their food',t:'Flamingos eat tiny shrimp and algae. The colours in their food make their feathers pink!'},
+  {p:'flamLeg',h:'Standing on one leg',t:'Flamingos often stand on one leg. They can even sleep like that!'},
+  {p:'flamDown',h:'Upside-down eating',t:'A flamingo dips its head upside down in the water and sieves out food with its beak.'},
+  {p:'flamAnkle',h:'Backwards knees?',t:'The bendy part of a flamingo’s leg looks like a knee, but it’s really its ankle!'},
+  {p:'flamGroup',h:'A flamboyance of flamingos',t:'A group of flamingos is called a flamboyance. Some groups have thousands of birds!'},
+  {p:'flamChick',h:'Grey fluffy chicks',t:'Flamingo chicks are born grey and fluffy. Mum and dad feed them a special milk from their throats.'}],
+  quiz:[
+  {p:'flamPink',q:'Are flamingos pink because of what they eat?',a:true,why:'Tiny shrimp and algae turn them pink.'},
+  {p:'flamLeg',q:'Can flamingos stand on one leg?',a:true,why:'They can even sleep on one leg!'},
+  {p:'flamChick',q:'Are flamingo chicks born pink?',a:false,why:'The chicks are born grey and fluffy.'}]},
+ penguins:{name:'Penguins',cover:'pengCover',facts:[
+  {p:'pengSwim',h:'Penguins fly underwater',t:'Penguins can’t fly in the sky, but their flippers help them zoom through the water!'},
+  {p:'pengDad',h:'Super dads',t:'Emperor penguin dads keep their egg warm on their feet for about two months while the mums go fishing.'},
+  {p:'pengHuddle',h:'Huddle up!',t:'In freezing weather, emperor penguins squash together in a big huddle to keep warm. They take turns in the middle.'},
+  {p:'pengTall',h:'About as tall as you!',t:'Emperor penguins are the biggest penguins. They can be about as tall as a six-year-old!'},
+  {p:'pengSlide',h:'Wheee! Belly sliding',t:'Penguins sometimes flop onto their tummies and slide across the snow. It’s faster than waddling!'},
+  {p:'pengWarm',h:'Not all penguins like snow',t:'Some penguins live in warm, sunny places, like the Galápagos Islands.'}],
+  quiz:[
+  {p:'pengSwim',q:'Can penguins fly in the sky?',a:false,why:'They can’t fly, but they’re super swimmers.'},
+  {p:'pengDad',q:'Do emperor penguin dads keep the egg warm?',a:true,why:'They hold it on their feet for about two months.'},
+  {p:'pengWarm',q:'Do all penguins live in the snow?',a:false,why:'Some live in warm, sunny places.'}]},
+ owls:{name:'Owls',cover:'owlCover',facts:[
+  {p:'owlTurn',h:'Twisty heads',t:'An owl can turn its head about three-quarters of the way round to look behind it!'},
+  {p:'owlEyes',h:'Eyes that stay still',t:'Owls can’t roll their eyes around like we can. They turn their whole head to look instead.'},
+  {p:'owlFly',h:'Silent flyers',t:'Soft, fluffy edges on their feathers let owls fly without making a sound. Shhh!'},
+  {p:'owlHear',h:'Super hearing',t:'Owls can hear a tiny mouse squeak in the dark. Some owls have one ear higher than the other!'},
+  {p:'owlPellet',h:'Owl pellets',t:'Owls swallow their food whole. Later they cough up the fur and bones in a little ball called a pellet.'},
+  {p:'owlGroup',h:'A parliament of owls',t:'A group of owls is called a parliament. How many owls can you count?'}],
+  quiz:[
+  {p:'owlTurn',q:'Can owls turn their heads really far?',a:true,why:'About three-quarters of the way round!'},
+  {p:'owlEyes',q:'Can owls roll their eyes around?',a:false,why:'They turn their heads instead.'},
+  {p:'owlGroup',q:'Is a group of owls called a parliament?',a:true,why:'Yes, a parliament of owls!'}]},
+ butterflies:{name:'Butterflies',cover:'bfCover',facts:[
+  {p:'bfCycle',h:'From egg to butterfly',t:'A butterfly starts as a tiny egg. A caterpillar hatches and later makes a chrysalis. Inside, it changes into a butterfly!'},
+  {p:'bfFeet',h:'Tasting with their feet',t:'Butterflies taste with their feet! When they land on a plant, they can tell if it’s a good one.'},
+  {p:'bfTongue',h:'A curly straw tongue',t:'Butterflies drink sweet nectar through a long tongue, like a straw. They curl it up when they’re finished.'},
+  {p:'bfScales',h:'Wings made of scales',t:'Butterfly wings are covered in thousands of tiny scales, like little coloured tiles.'},
+  {p:'bfTrip',h:'Long, long journeys',t:'Monarch butterflies fly thousands of kilometres to find a warm place to spend the winter.'},
+  {p:'bfSun',h:'Sunbathing butterflies',t:'Butterflies need to be warm before they can fly. They open their wings to soak up the sunshine.'}],
+  quiz:[
+  {p:'bfCycle',q:'Does a caterpillar turn into a butterfly?',a:true,why:'It changes inside its chrysalis.'},
+  {p:'bfFeet',q:'Do butterflies taste with their feet?',a:true,why:'Yes, they taste with their feet!'},
+  {p:'bfSun',q:'Can butterflies fly when they are very cold?',a:false,why:'They need to warm up in the sun first.'}]},
+ bees:{name:'Bees',cover:'beeCover',facts:[
+  {p:'beeHoney',h:'Bees make honey',t:'Bees collect sweet nectar from flowers and turn it into honey in their hive.'},
+  {p:'beeDance',h:'The waggle dance',t:'A honeybee does a wiggly dance to tell the other bees where to find flowers!'},
+  {p:'beeEyes',h:'Bees have five eyes',t:'Bees have two big eyes, and three tiny eyes on the top of their heads.'},
+  {p:'beeQueen',h:'The queen bee',t:'Each hive has one queen bee. She can lay up to 2,000 eggs in a single day!'},
+  {p:'beePollen',h:'Bees help flowers',t:'Bees carry yellow pollen from flower to flower. This helps plants make fruit and seeds.'},
+  {p:'beeBuzz',h:'Bzzzz!',t:'A bee’s buzz comes from its wings flapping super fast, about 200 times every second!'}],
+  quiz:[
+  {p:'beeHoney',q:'Do bees make honey?',a:true,why:'They make it from flower nectar.'},
+  {p:'beeEyes',q:'Do bees have only two eyes?',a:false,why:'Bees have five eyes!'},
+  {p:'beeDance',q:'Do honeybees dance?',a:true,why:'The waggle dance shows where flowers are.'}]},
+ sunflowers:{name:'Sunflowers',cover:'sunCover',facts:[
+  {p:'sunFollow',h:'Following the sun',t:'Young sunflowers turn to follow the sun across the sky, from morning to evening.'},
+  {p:'sunTall',h:'Super tall flowers',t:'Sunflowers can grow taller than a grown-up. The tallest one ever was taller than a house!'},
+  {p:'sunFlorets',h:'Lots of tiny flowers',t:'The big brown middle of a sunflower is really hundreds of tiny flowers!'},
+  {p:'sunSeeds',h:'So many seeds',t:'One sunflower can grow more than 1,000 seeds. Each one could grow a new sunflower!'},
+  {p:'sunBird',h:'A bird snack',t:'Birds love to eat sunflower seeds. People eat them too!'},
+  {p:'sunSpiral',h:'Swirly spirals',t:'Look closely! The seeds in a sunflower grow in beautiful swirly spirals.'}],
+  quiz:[
+  {p:'sunFlorets',q:'Is a sunflower’s middle made of tiny flowers?',a:true,why:'Hundreds of tiny flowers!'},
+  {p:'sunFollow',q:'Do young sunflowers follow the sun?',a:true,why:'They turn from morning to evening.'},
+  {p:'sunTall',q:'Are sunflowers always small?',a:false,why:'Some grow taller than a house!'}]},
+ trees:{name:'Trees',cover:'treeCover',facts:[
+  {p:'treeRings',h:'Count the rings',t:'A tree grows a new ring inside its trunk every year. Count the rings to find out how old it is!'},
+  {p:'treeAir',h:'Trees make fresh air',t:'Tree leaves make oxygen, the air we need to breathe. Thank you, trees!'},
+  {p:'treeTall',h:'The tallest trees',t:'Redwood trees can grow taller than a 30-storey building. They are the tallest trees in the world!'},
+  {p:'treeOld',h:'Very old trees',t:'Some trees are thousands of years old. They were growing long before your great-great-grandparents were born!'},
+  {p:'treeAutumn',h:'Autumn colours',t:'In autumn, the green in leaves fades away. Yellow and orange colours show, and some trees turn red too!'},
+  {p:'treeHome',h:'A home for animals',t:'One oak tree can be home to hundreds of kinds of bugs, birds and other animals.'}],
+  quiz:[
+  {p:'treeRings',q:'Can you count rings to tell how old a tree is?',a:true,why:'One new ring grows every year.'},
+  {p:'treeAir',q:'Do trees help make the air we breathe?',a:true,why:'Their leaves make oxygen.'},
+  {p:'treeAutumn',q:'Do all leaves stay green in autumn?',a:false,why:'Many turn yellow, orange and red.'}]}
+};
+Object.assign(T,MORE);
+const VERSION='Version 1 · 28 November 2026';
+const CATS=[
+ {k:'animals',name:'Animals',topics:['frogs','bears','tigers','octopuses']},
+ {k:'birds',name:'Birds',topics:['flamingos','penguins','owls']},
+ {k:'bugs',name:'Bugs',topics:['butterflies','bees']},
+ {k:'plants',name:'Plants',topics:['berries','sunflowers','trees']}];
+/* theme: [colour light, colour dark, page light, page dark] */
+const COL={frogs:['#2a9148','#74d894','#e1f4dd','#13261a'],bears:['#8a5a2b','#e0ae78','#f3e7d8','#251a11'],tigers:['#bf5a0c','#ffa65a','#fde9d4','#2a190b'],octopuses:['#1f6fa8','#7cc0ee','#dcecf7','#0f1f2e'],
+ flamingos:['#c2306e','#ff8fbf','#fde3ee','#2b1220'],penguins:['#2d4a6b','#9cc3e8','#e3edf5','#121c28'],owls:['#5b4a9e','#b9abff','#e9e5f7','#1b172e'],
+ butterflies:['#8e44ad','#d9a3f2','#f2e5f8','#22132a'],bees:['#a35d00','#ffc65c','#fff0cf','#281e08'],berries:['#cc2e66','#ff8fb6','#fde2ec','#2b1421'],sunflowers:['#8a6d00','#f2cf4a','#fff6d2','#262008'],trees:['#3f7a2a','#9fd67f','#e6f1dc','#14210f']};
+const catOf=k=>CATS.find(c=>c.topics.includes(k));
+const ld=(a,b)=>`light-dark(${a},${b})`;
+
+/* ---------- app ---------- */
+const $=id=>document.getElementById(id);
+const home=$('home'),topic=$('topic'),favv=$('favs'),track=$('track'),dots=$('dots'),learn=$('learn'),quiz=$('quiz'),prev=$('prev'),next=$('next'),sayBtn=$('say');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tick='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l5 4.5 9-10" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const cross='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>';
+const spk='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8.5q3 3.5 0 7M18.5 6q4.5 6 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const HP='M12 21C5 15.5 2 12.3 2 8.5 2 5.4 4.4 3 7.4 3c1.9 0 3.6 1 4.6 2.5C13 4 14.7 3 16.6 3 19.6 3 22 5.4 22 8.5c0 3.8-3 7-10 12.5z';
+const heartIco=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HP}"/></svg>`;
+let cur=null,curK='',idx=0,qi=0,score=0,st,filter='all';
+
+/* saved progress: favourites + stars, kept on this device */
+const valid=k=>{if(typeof k!=='string')return false;const [t,i]=k.split(':');return !!(T[t]&&T[t].facts[+i])};
+let favs=[],stars=0,ref=null,wq=Promise.resolve();
+try{favs=(JSON.parse(localStorage.getItem('nx-favs')||'[]')).filter(valid);stars=+localStorage.getItem('nx-stars')||0}catch(e){}
+const persist=()=>{
+ try{localStorage.setItem('nx-favs',JSON.stringify(favs));localStorage.setItem('nx-stars',String(stars))}catch(e){}
+ if(ref){const body={favs:favs.slice(),stars};wq=wq.then(()=>ref.set(body)).catch(()=>{})}
+};
+const isFav=k=>favs.includes(k);
+const toggleFav=k=>{if(isFav(k))favs=favs.filter(f=>f!==k);else favs=[...favs,k];persist();return isFav(k)};
+
+/* voice: Claude voice where offered, else the device voice */
+let tts=null;const canSys='speechSynthesis' in window;
+const say=t=>{hush();if(tts){tts.speak(t,{voice:'airy',rate:.9,language:'en'}).catch(()=>{});return}if(!canSys)return;try{const u=new SpeechSynthesisUtterance(t);u.rate=.9;u.pitch=1.1;u.lang='en-GB';speechSynthesis.speak(u)}catch(e){}};
+const hush=()=>{try{if(tts)tts.stop()}catch(e){}if(canSys)try{speechSynthesis.cancel()}catch(e){}};
+const voiceOK=()=>!!tts||canSys;
+const syncVoice=()=>document.querySelectorAll('.say').forEach(b=>{if(b.id!=='again')b.hidden=!voiceOK()});
+
+const toastEl=$('toast');let tt;
+const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),1600)};
+
+const setTheme=k=>{const s=document.body.style;if(k&&COL[k]){const c=COL[k];s.setProperty('--t',ld(c[0],c[1]));s.setProperty('--soft',ld(c[2],c[3]))}else{s.removeProperty('--t');s.removeProperty('--soft')}};
+const show=v=>{for(const el of [home,topic,favv])el.hidden=el!==v;document.body.classList.toggle('in-topic',v===topic);window.scrollTo(0,0)};
+
+const renderHome=()=>{
+ $('stars').innerHTML=`${starIco()}<span>${stars} ${stars===1?'star':'stars'}</span>`;
+ $('favCount').textContent=favs.length;
+ $('cats').innerHTML=CATS.map(c=>`<section class="cat"><h2>${c.name}</h2><div class="cards">${c.topics.map(k=>{const v=T[k],col=COL[k];return `<button class="card" type="button" data-k="${k}"><div class="pic">${svg(P[v.cover](),v.name)}</div><b style="color:${ld(col[0],col[1])}">${v.name}</b><span>${v.facts.length} facts</span></button>`}).join('')}</div></section>`).join('');
+};
+const goHome=()=>{hush();setTheme(null);show(home);renderHome()};
+
+const openTopic=(k,start=0)=>{
+ cur=T[k];curK=k;idx=0;hush();setTheme(k);show(topic);
+ learn.hidden=false;quiz.hidden=true;dots.hidden=false;
+ $('tTitle').textContent=cur.name;
+ track.innerHTML=cur.facts.map((f,i)=>`<section class="slide"><div class="pic">${svg(P[f.p](),f.h)}</div><div class="txt"><h3>${f.h}</h3><p>${f.t}</p></div></section>`).join('')
+  +`<section class="slide"><div class="pic">${svg(P[cur.cover](),'Quiz time')}</div><div class="txt"><h3>Quiz time!</h3><p>Can you remember the facts? Answer to win stars.</p><button class="go" type="button" id="startQ">Start the quiz</button></div></section>`;
+ dots.innerHTML=[...cur.facts,{}].map((_,i)=>`<button type="button" aria-label="Page ${i+1}" data-i="${i}"></button>`).join('');
+ track.scrollLeft=start*track.clientWidth;update();syncVoice();
+};
+
+const total=()=>cur.facts.length+1;
+const update=()=>{if(!cur)return;
+ idx=Math.max(0,Math.min(total()-1,Math.round(track.scrollLeft/Math.max(1,track.clientWidth))));
+ prev.disabled=idx===0;next.disabled=idx===total()-1;
+ [...dots.children].forEach((d,i)=>d.setAttribute('aria-current',i===idx));
+ const fb=$('fav');fb.style.visibility=idx<cur.facts.length?'visible':'hidden';fb.dataset.f=curK+':'+Math.min(idx,cur.facts.length-1);fb.setAttribute('aria-pressed',isFav(fb.dataset.f));
+};
+const go=n=>{n=Math.max(0,Math.min(total()-1,n));hush();track.scrollTo({left:n*track.clientWidth,behavior:reduce?'auto':'smooth'})};
+const readCurrent=()=>{
+ if(!quiz.hidden){const q=cur.quiz[qi];if(q&&quiz.querySelector('.yn'))say(q.q);else say(`You won ${score} ${score===1?'star':'stars'}! Well done!`);return}
+ const f=cur.facts[idx];say(f?f.h+'. '+f.t:'Quiz time! Can you remember the facts? Tap start the quiz.');
+};
+
+const startQuiz=()=>{hush();qi=0;score=0;learn.hidden=true;quiz.hidden=false;dots.hidden=true;showQ()};
+const showQ=()=>{
+ const q=cur.quiz[qi];
+ quiz.innerHTML=`<p class="qcount">Question ${qi+1} of ${cur.quiz.length}</p><div class="pic">${svg(P[q.p](),'Question picture')}</div><h3>${q.q}</h3>
+ <div class="yn"><button class="yes" type="button" data-a="1">${tick}Yes</button><button class="no" type="button" data-a="0">${cross}No</button></div>
+ <p class="fb" id="fb" aria-live="polite"></p><div class="row"><button class="say" type="button" id="qsay">${spk}<span>Read to me</span></button></div>`;
+ syncVoice();window.scrollTo(0,0);
+};
+const answer=(btn,a)=>{
+ const q=cur.quiz[qi],ok=a===q.a;
+ quiz.querySelectorAll('.yn button').forEach(b=>b.disabled=true);btn.classList.add('picked');
+ if(ok){score++;stars++;persist()}
+ $('fb').innerHTML=ok?`<strong>${starIco().replace('class="ico"','class="ico pop"')} Yes, that’s right!</strong>${q.why}`:`<strong>Good try!</strong>${q.why}`;
+ say((ok?'Yes, that’s right! ':'Good try! ')+q.why);
+ const last=qi===cur.quiz.length-1;
+ quiz.querySelector('.row').insertAdjacentHTML('beforeend',`<button class="go" type="button" id="qnext">${last?'See my stars':'Next question'}</button>`);
+};
+const finish=()=>{
+ hush();
+ quiz.innerHTML=`<div class="pic">${svg(P[cur.cover](),'Well done')}</div><h3>${score===cur.quiz.length?'Amazing! You got them all!':'Well done, explorer!'}</h3>
+ <p class="fb">You won ${score} ${score===1?'star':'stars'}!</p><div class="won">${Array.from({length:score},(_,i)=>starIco().replace('class="ico"',`class="ico pop" style="animation-delay:${i*.15}s"`)).join('')}</div>
+ <div class="row"><button class="pill" type="button" id="again">Look at the facts again</button><button class="go" type="button" id="toHome">Back home</button></div>`;
+ say(`You won ${score} ${score===1?'star':'stars'}! Well done!`);window.scrollTo(0,0);
+};
+
+/* favourites page */
+const renderFavs=()=>{
+ const have=CATS.map(c=>({c,items:c.topics.flatMap(k=>favs.filter(f=>f.startsWith(k+':')).map(f=>({k,i:+f.split(':')[1]})))})).filter(g=>g.items.length);
+ if(filter!=='all'&&!have.some(g=>g.c.k===filter))filter='all';
+ $('chips').innerHTML=have.length?[`<button class="chip" type="button" data-c="all" aria-pressed="${filter==='all'}">All <span>${favs.length}</span></button>`,...have.map(g=>`<button class="chip" type="button" data-c="${g.c.k}" aria-pressed="${filter===g.c.k}">${g.c.name} <span>${g.items.length}</span></button>`)].join(''):'';
+ if(!have.length){$('favList').innerHTML=`<div class="empty"><div class="pic">${svg(`${pink()}${heart(200,150,7,'#e53950')}${[[90,80],[320,90],[100,230],[310,226]].map(([a,b])=>`<path d="${star(a,b,14,6)}" fill="#ffc107"/>`).join('')}`,'Heart')}</div><h3>No favourites yet</h3><p>Tap the heart on any fact to save it here.</p><button class="go" type="button" id="findFacts">Find some facts</button></div>`;return}
+ $('favList').innerHTML=have.filter(g=>filter==='all'||g.c.k===filter).map(g=>{
+  const byTopic=g.c.topics.filter(k=>g.items.some(it=>it.k===k));
+  return `<section class="fcat"><h2>${g.c.name}</h2>${byTopic.map(k=>{const col=COL[k];return `<div class="ftopic"><div class="fhead"><h3 style="color:${ld(col[0],col[1])}">${T[k].name}</h3><button class="mini" type="button" data-open="${k}">More ${T[k].name.toLowerCase()} facts</button></div><div class="fgrid">${g.items.filter(it=>it.k===k).sort((a,b)=>a.i-b.i).map(({k,i})=>{const f=T[k].facts[i];return `<article class="fav"><div class="pic">${svg(P[f.p](),f.h)}</div><h4>${f.h}</h4><p>${f.t}</p><div class="frow"><button class="say mini2" type="button" data-read="${k}:${i}">${spk}<span>Read to me</span></button><button class="unfav" type="button" data-f="${k}:${i}" aria-label="Take out of favourites">${heartIco}<span>Saved</span></button></div></article>`}).join('')}</div></div>`}).join('')}</section>`}).join('');
+ syncVoice();
+};
+const openFavs=()=>{hush();setTheme(null);show(favv);renderFavs()};
+
+const route=()=>{const h=location.hash.slice(1);if(h==='favourites')return openFavs();const m=h.match(/^([a-z]+)(?:-(\d+))?$/);if(m&&T[m[1]])return openTopic(m[1],m[2]?+m[2]:0);goHome()};
+
+/* events */
+$('cats').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)location.hash=c.dataset.k});
+$('favBtn').addEventListener('click',()=>{location.hash='favourites'});
+$('homeBtn').addEventListener('click',()=>{location.hash='home'});
+$('homeBtn2').addEventListener('click',()=>{location.hash='home'});
+prev.addEventListener('click',()=>go(idx-1));
+next.addEventListener('click',()=>go(idx+1));
+sayBtn.addEventListener('click',readCurrent);
+$('fav').addEventListener('click',e=>onHeart(e.currentTarget));
+dots.addEventListener('click',e=>{const d=e.target.closest('button');if(d)go(+d.dataset.i)});
+track.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(update,70)});
+const onHeart=b=>{const on=toggleFav(b.dataset.f);b.setAttribute('aria-pressed',on);b.classList.remove('pop');void b.offsetWidth;if(!reduce)b.classList.add('pop');toast(on?'Saved to your favourites!':'Taken out of favourites')};
+track.addEventListener('click',e=>{
+ if(e.target.closest('#startQ'))return startQuiz();
+ const p=e.target.closest('.pic');if(p&&!reduce){p.classList.remove('wig');void p.offsetWidth;p.classList.add('wig')}
+});
+quiz.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.a!==undefined)return answer(b,b.dataset.a==='1');
+ if(b.id==='qsay')return readCurrent();
+ if(b.id==='qnext'){qi++;return qi<cur.quiz.length?showQ():finish()}
+ if(b.id==='again')return openTopic(curK);
+ if(b.id==='toHome')location.hash='home';
+});
+favv.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.classList.contains('unfav')){toggleFav(b.dataset.f);toast('Taken out of favourites');return renderFavs()}
+ if(b.dataset.c){filter=b.dataset.c;return renderFavs()}
+ if(b.dataset.read){const [k,i]=b.dataset.read.split(':');const f=T[k].facts[+i];return say(f.h+'. '+f.t)}
+ if(b.dataset.open)return void(location.hash=b.dataset.open);
+ if(b.id==='findFacts')location.hash='home';
+});
+document.addEventListener('keydown',e=>{if(topic.hidden||learn.hidden)return;if(e.key==='ArrowRight')go(idx+1);if(e.key==='ArrowLeft')go(idx-1)});
+addEventListener('resize',()=>{if(cur&&!topic.hidden)track.scrollLeft=idx*track.clientWidth});
+addEventListener('hashchange',route);
+$('ver').textContent=VERSION;
+route();
+
+/* offline support */
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
