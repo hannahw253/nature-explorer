@@ -1,6 +1,6 @@
 # Nature Explorer
 
-A picture-book app of nature facts for young children, with 22 topics in four groups: Animals, Birds, Bugs and Plants. Every fact has its own drawing, a "Read to me" button and a heart to save it as a favourite. Each topic ends with a yes/no quiz that earns stars.
+A picture-book app of nature facts for young children, with 32 topics, 8 in each of four groups: Animals, Birds, Bugs and Plants. Every fact has its own drawing, a "Read to me" button and a heart to save it as a favourite. Each topic ends with a yes/no quiz that earns stars.
 
 It installs on a phone from the browser's **Add to Home Screen** option and works offline. Favourites and stars are saved on the device.
 
