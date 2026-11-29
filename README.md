@@ -1,6 +1,6 @@
 # Nature Explorer
 
-A picture-book app of nature facts for young children: frogs, bears, tigers, octopuses, flamingos, penguins, owls, butterflies, bees, berries, sunflowers and trees. Every fact has its own drawing, a "Read to me" button and a heart to save it as a favourite. Each topic ends with a yes/no quiz that earns stars.
+A picture-book app of nature facts for young children, with 22 topics in four groups: Animals, Birds, Bugs and Plants. Every fact has its own drawing, a "Read to me" button and a heart to save it as a favourite. Each topic ends with a yes/no quiz that earns stars.
 
 It installs on a phone from the browser's **Add to Home Screen** option and works offline. Favourites and stars are saved on the device.
 
@@ -13,4 +13,4 @@ It installs on a phone from the browser's **Add to Home Screen** option and work
 
 ## Adding a topic
 
-In `index.html`, add the drawings to `P`, add the topic to `MORE` with its facts and quiz, list it in a group in `CATS`, give it colours in `COL`, and update `VERSION`.
+In `index.html`, add the drawings to `P`, add the topic with its facts and quiz and an `added` date, list it in a group in `CATS`, give it colours in `COL`, and update `VERSION`. Each group shows its newest topics first. Topics from the latest update get a "New!" sticker until they're opened. To add facts to an existing topic, give it an `updated` date, and it moves to the front with a "New facts!" sticker.

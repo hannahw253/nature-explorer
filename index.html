@@ -52,6 +52,8 @@ h1{font-size:clamp(38px,7vw,56px);line-height:1.05;margin:0;font-weight:700;colo
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:clamp(12px,2.4vw,22px)}
 .card{background:var(--card);border-radius:26px;padding:10px;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.1);transition:transform .15s}
 @media(hover:hover){.card:hover{transform:translateY(-4px)}}
+.card{position:relative}
+.card .new{position:absolute;top:-8px;left:-6px;z-index:1;display:inline-block;background:var(--love);color:#fff;font:700 17px Fredoka,sans-serif;line-height:1;padding:8px 13px;border-radius:999px;transform:rotate(-8deg);box-shadow:0 3px 0 rgba(0,0,0,.18)}
 .card .pic{border-radius:18px;box-shadow:none}
 .card b{display:block;font-size:clamp(22px,3.4vw,28px);line-height:1.1;padding:10px 6px 0;font-weight:700}
 .card span{display:block;padding:0 6px 4px;color:var(--mut);font-size:16px}
@@ -624,16 +626,300 @@ const MORE={
   {p:'treeAutumn',q:'Do all leaves stay green in autumn?',a:false,why:'Many turn yellow, orange and red.'}]}
 };
 Object.assign(T,MORE);
-const VERSION='Version 2 · 29 November 2026';
+/* ---------- batch 3: helpers ---------- */
+const desert=()=>`<rect width="400" height="300" fill="url(#warm)"/>${sun(330,58)}<path d="M0 186L36 150H112L136 186Z" fill="#d9a066" opacity=".55"/><path d="M0 204Q120 174 230 200T400 190V300H0Z" fill="#f2c98a"/><path d="M0 246Q140 220 270 242T400 238V300H0Z" fill="#e8b46e"/>`;
+const bog=()=>`${forest()}<path d="M0 236Q200 222 400 236V300H0Z" fill="#6b8e3a"/><ellipse cx="80" cy="274" rx="50" ry="8" fill="#5bb8d9" opacity=".7"/><ellipse cx="330" cy="284" rx="56" ry="8" fill="#5bb8d9" opacity=".7"/>`;
+const nightG=c=>`${night()}<path d="M0 222Q200 210 400 222V300H0Z" fill="${c||'#3b4a2a'}"/>`;
+const soil=()=>`<rect width="400" height="300" fill="url(#sky)"/><path d="M0 70Q200 60 400 70V300H0Z" fill="#8d6e63"/><path d="M0 70Q200 60 400 70V82Q200 72 0 82Z" fill="#7cb342"/>${[[40,140],[340,110],[60,270],[360,280],[170,250]].map(([a,b])=>`<ellipse cx="${a}" cy="${b}" rx="9" ry="6" fill="#795548"/>`).join('')}`;
+const skyOnly=()=>`<rect width="400" height="300" fill="url(#sky)"/>${cloud(80,60)}${cloud(320,40)}`;
+const branchL=y=>`<path d="M-10 ${y}Q200 ${y-14} 410 ${y+4}" stroke="#6d4c41" stroke-width="14" stroke-linecap="round" fill="none"/><ellipse cx="60" cy="${y-14}" rx="16" ry="6" fill="#43a047" transform="rotate(-20 60 ${y-14})"/><ellipse cx="360" cy="${y-12}" rx="16" ry="6" fill="#43a047" transform="rotate(20 360 ${y-12})"/>`;
+const bus=(x,yb,w,h)=>{let win='';for(let r=0;r<2;r++)for(let i=0;i<4;i++)win+=`<rect x="${x+12+i*((w-24)/4)}" y="${yb-h+12+r*(h/2-8)}" width="${(w-24)/4-8}" height="${h/2-30}" rx="4" fill="#e3f2fd"/>`;return `<rect x="${x}" y="${yb-h}" width="${w}" height="${h-12}" rx="12" fill="#e53935"/>${win}<circle cx="${x+30}" cy="${yb-12}" r="13" fill="#263238"/><circle cx="${x+w-30}" cy="${yb-12}" r="13" fill="#263238"/>`};
+const bubble=(x,y,t)=>`<path d="M${x-64} ${y-28}h128a14 14 0 0 1 14 14v28a14 14 0 0 1 -14 14h-84l-22 20l4 -20h-26a14 14 0 0 1 -14 -14v-28a14 14 0 0 1 14 -14z" fill="#fff"/><text x="${x}" y="${y+9}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="26" font-weight="700" fill="#263238">${t}</text>`;
+const cake=(x,yb)=>`<ellipse cx="${x}" cy="${yb}" rx="60" ry="8" fill="#eceff1"/><rect x="${x-46}" y="${yb-56}" width="92" height="54" rx="8" fill="#f48fb1"/><path d="M${x-46} ${yb-44}q11 10 23 0t23 0t23 0t23 0" stroke="#fff" stroke-width="7" fill="none"/><text x="${x}" y="${yb-12}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="24" font-weight="700" fill="#fff">80</text><rect x="${x-16}" y="${yb-78}" width="7" height="22" rx="3" fill="#64b5f6"/><rect x="${x+9}" y="${yb-78}" width="7" height="22" rx="3" fill="#ffd54f"/><ellipse cx="${x-12.5}" cy="${yb-84}" rx="4" ry="7" fill="#ff9800"/><ellipse cx="${x+12.5}" cy="${yb-84}" rx="4" ry="7" fill="#ff9800"/>`;
+const apple=(x,y)=>`<circle cx="${x-10}" cy="${y}" r="20" fill="#e53935"/><circle cx="${x+10}" cy="${y}" r="20" fill="#e53935"/><path d="M${x} ${y-18}q2 -12 8 -16" stroke="#6d4c41" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="${x+14}" cy="${y-28}" rx="9" ry="4" fill="#43a047" transform="rotate(-25 ${x+14} ${y-28})"/><ellipse cx="${x-14}" cy="${y-6}" rx="5" ry="8" fill="#fff" opacity=".25"/>`;
+const calendar=(x,y)=>`<rect x="${x-48}" y="${y-46}" width="96" height="96" rx="12" fill="#fff"/><rect x="${x-48}" y="${y-46}" width="96" height="26" rx="12" fill="#e53935"/><rect x="${x-48}" y="${y-30}" width="96" height="10" fill="#e53935"/><text x="${x}" y="${y+30}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="46" font-weight="700" fill="#263238">7</text><text x="${x}" y="${y-27}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" font-weight="700" fill="#fff">DAYS</text>`;
+const WEB=(cx,cy,r)=>{let s='<g stroke="#fff" stroke-width="2" fill="none" opacity=".9">';for(let k=0;k<12;k++){const a=k*Math.PI/6;s+=`<line x1="${cx}" y1="${cy}" x2="${(cx+r*Math.cos(a)).toFixed(1)}" y2="${(cy+r*Math.sin(a)).toFixed(1)}"/>`}for(let j=1;j<=6;j++){const rr=r*j/6;let p='';for(let k=0;k<=12;k++){const a=k*Math.PI/6;p+=(k?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1)}s+=`<path d="${p}"/>`}return s+'</g>'};
+const acaciaBranch=()=>`<path d="M410 22Q330 30 270 28" stroke="#6d4c41" stroke-width="7" fill="none" stroke-linecap="round"/>${[[290,40],[320,44],[350,38],[380,44],[300,22],[340,24]].map(([a,b])=>`<ellipse cx="${a}" cy="${b}" rx="16" ry="8" fill="#7d9a3a"/>`).join('')}`;
+
+/* ---------- batch 3: characters ---------- */
+const ELE=(x,y,s,o={})=>{const c=o.c||'#9aa5b1',d=o.d||'#7b8794',ear='#b9c3cc';
+const tr={down:'M-8 10Q-14 56 -4 82Q2 92 10 84',up:'M-6 10Q-34 -16 -16 -62',fl:'M6 10Q52 40 58 -6',suck:'M-6 10Q-16 40 2 40Q16 38 8 22'}[o.tr||'down'];
+const eyes=o.z?`<path d="M-21 -18q6 5 12 0M9 -18q6 5 12 0" stroke="#263238" stroke-width="3" fill="none" stroke-linecap="round"/>`:`<circle cx="-15" cy="-18" r="5" fill="#263238"/><circle cx="15" cy="-18" r="5" fill="#263238"/><circle cx="-13.5" cy="-19.5" r="1.7" fill="#fff"/><circle cx="16.5" cy="-19.5" r="1.7" fill="#fff"/>`;
+return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="116" rx="82" ry="9" fill="#000" opacity=".14"/>
+<ellipse cx="0" cy="58" rx="62" ry="46" fill="${c}"/>${[-40,-15,15,40].map(a=>`<rect x="${a-11}" y="72" width="22" height="42" rx="9" fill="${Math.abs(a)===15?c:d}"/><path d="M${a-6} 111h4M${a+2} 111h4" stroke="#eceff1" stroke-width="3" stroke-linecap="round"/>`).join('')}
+<ellipse cx="-58" cy="-6" rx="42" ry="52" fill="${d}"/><ellipse cx="58" cy="-6" rx="42" ry="52" fill="${d}"/><ellipse cx="-58" cy="-6" rx="30" ry="40" fill="${ear}"/><ellipse cx="58" cy="-6" rx="30" ry="40" fill="${ear}"/>
+<ellipse cx="0" cy="-10" rx="40" ry="44" fill="${c}"/>${o.x||''}${eyes}<circle cx="-25" cy="-4" r="5" fill="#f8bbd0" opacity=".6"/><circle cx="25" cy="-4" r="5" fill="#f8bbd0" opacity=".6"/>
+<path d="M-15 20q-6 14 -17 15M15 20q6 14 17 15" stroke="#fffde7" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="${tr}" stroke="${c}" stroke-width="18" fill="none" stroke-linecap="round"/>${o.tr==='fl'?flw(58,-16,9,'#f06292'):''}<ellipse cx="-12" cy="-38" rx="12" ry="5" fill="#fff" opacity=".15"/></g>`};
+
+const GIR=(x,y,s,o={})=>{const c='#f2c35a',sp='#b0702e',lg='#e3ab45';
+const sb=(o.v?[[-30,-8,10],[-4,-17,9],[20,-6,11],[-20,14,8],[6,10,10],[36,10,7],[-44,4,6]]:[[-34,-10,9],[-10,-12,11],[16,-14,8],[-24,12,10],[2,12,8],[28,8,10],[42,-6,6]]).map(([a,b,r])=>`<rect x="${a-r}" y="${b-r*.8}" width="${r*2}" height="${r*1.6}" rx="${r*.5}" fill="${sp}" transform="rotate(${(a*7)%30} ${a} ${b})"/>`).join('');
+const sn=(o.v?[[44,-44,7],[50,-78,6],[56,-106,6],[62,-132,5]]:[[40,-38,6],[48,-66,7],[54,-96,6],[60,-124,6]]).map(([a,b,r])=>`<rect x="${a-r}" y="${b-r}" width="${r*1.8}" height="${r*1.6}" rx="${r*.5}" fill="${sp}"/>`).join('');
+let bones='';if(o.bones)for(let i=0;i<7;i++){const t=i/6;bones+=`<ellipse cx="${(44+18*t).toFixed(1)}" cy="${(-30-112*t).toFixed(1)}" rx="6" ry="8" fill="#fff" stroke="#90a4ae" stroke-width="2" transform="rotate(12 ${(44+18*t).toFixed(1)} ${(-30-112*t).toFixed(1)})"/>`}
+const eye=o.z?`<path d="M2 -5q4 4 8 0" stroke="#3e2723" stroke-width="2.5" fill="none" stroke-linecap="round"/>`:`<circle cx="6" cy="-4" r="3.6" fill="#3e2723"/><circle cx="7" cy="-5" r="1.2" fill="#fff"/>`;
+return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="134" rx="70" ry="8" fill="#000" opacity=".14"/>
+${[[-42,lg],[-30,c],[28,lg],[40,c]].map(([a,f])=>`<rect x="${a-5}" y="14" width="10" height="112" rx="4" fill="${f}"/><rect x="${a-6}" y="122" width="12" height="9" rx="3" fill="#5d4037"/>`).join('')}
+<path d="M-54 -6Q-66 20 -62 44" stroke="${c}" stroke-width="3.5" fill="none"/><ellipse cx="-62" cy="48" rx="4" ry="7" fill="#5d4037"/>
+<ellipse cx="0" cy="0" rx="56" ry="30" fill="${c}"/>${sb}
+<path d="M26 -20L54 -150L74 -146L56 -6Z" fill="${c}"/>${sn}<path d="M28 -24L55 -150" stroke="#a0622a" stroke-width="5" stroke-linecap="round"/>${bones}
+<g transform="translate(70 -156) rotate(22)"><path d="M-6 -10L-10 -28M4 -12L2 -30" stroke="${c}" stroke-width="5" stroke-linecap="round"/><circle cx="-10" cy="-30" r="5" fill="#7a4a1e"/><circle cx="2" cy="-32" r="5" fill="#7a4a1e"/><ellipse cx="-16" cy="-6" rx="11" ry="4.5" fill="${c}" transform="rotate(-30 -16 -6)"/><ellipse cx="8" cy="0" rx="26" ry="14" fill="${c}"/><ellipse cx="28" cy="4" rx="12" ry="10" fill="#e8b04a"/><circle cx="33" cy="0" r="1.8" fill="#5d4037"/>${eye}<path d="M24 10q6 3 12 0" stroke="#5d4037" stroke-width="2" fill="none" stroke-linecap="round"/>${o.tongue?'<path d="M36 9q16 2 24 -10q4 -8 -2 -12" stroke="#4a2c6e" stroke-width="5" fill="none" stroke-linecap="round"/>':''}</g></g>`};
+
+const SHK=(x,y,s,o={})=>{const c=o.ws?'#3d5a80':(o.c||'#78909c'),b='#eceff1';
+let dots='';if(o.ws)[[-60,-10],[-40,-18],[-20,-8],[0,-20],[20,-12],[40,-18],[60,-10],[-50,4],[-10,0],[30,2],[-80,-4],[-30,-24],[10,-28]].forEach(([a,bb])=>dots+=`<circle cx="${a}" cy="${bb}" r="3" fill="#fff" opacity=".85"/>`);
+const mouth=o.teeth?`<path d="M60 6Q80 34 97 2Z" fill="#5d1f1f"/><path d="M64 8l3 6l3 -6l3 6l3 -6l3 6l3 -6l3 6l3 -6l3 6l3 -6" fill="#fff"/><path d="M70 22l3 -5l3 5l3 -5l3 5l3 -5l3 5" fill="#fff"/>`:o.ws?`<path d="M86 6Q92 10 98 2" stroke="#1d2c40" stroke-width="3" fill="none" stroke-linecap="round"/>`:`<path d="M70 10Q80 15 88 8" stroke="#37474f" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+const xr=o.xray?`<g stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"><path d="M-112 0Q-20 -10 70 -4"/><path d="M-60 -4v12M-40 -6v14M-20 -7v16M0 -7v16M20 -7v16M40 -6v14"/><circle cx="76" cy="-6" r="10"/></g>`:'';
+return `<g transform="translate(${x} ${y}) rotate(${o.r||0}) scale(${s})"><path d="M-84 0L-124 -42L-110 0L-122 34Z" fill="${c}"/><path d="M-10 -28L10 -68L28 -26Z" fill="${c}"/><path d="M-90 0Q-40 -36 40 -27Q82 -20 98 2Q82 22 40 25Q-40 30 -90 0Z" fill="${c}"/><path d="M-70 6Q-20 27 40 23Q76 19 94 6Q60 12 20 10Q-30 8 -70 6Z" fill="${b}"/>${dots}<path d="M18 14L0 48L42 18Z" fill="${c}" opacity=".9"/><path d="M48 -10q-4 9 0 18M56 -11q-4 10 0 20M64 -11q-4 10 0 20" stroke="${o.ws?'#1d2c40':'#546e7a'}" stroke-width="2.5" fill="none" stroke-linecap="round"/>${xr}<circle cx="74" cy="-8" r="4.5" fill="#111"/><circle cx="75.5" cy="-9.5" r="1.5" fill="#fff"/>${mouth}</g>`};
+
+const PAR=(x,y,s,o={})=>{const c=o.c||'#e53935',w=o.w||'#1e88e5',bd=o.bd||'#fdd835',t=o.t||'#1565c0';
+return `<g transform="translate(${x} ${y}) rotate(${o.r||0}) scale(${s})"><path d="M-4 30L-16 118L6 118L12 30Z" fill="${t}"/><path d="M-13 100L-16 118L6 118L5 100Z" fill="${o.tt||c}"/><ellipse cx="0" cy="0" rx="25" ry="40" fill="${c}"/>${o.bel?`<ellipse cx="6" cy="8" rx="16" ry="28" fill="${o.bel}"/>`:''}<path d="M-20 -14Q-32 20 -12 46Q4 30 6 -2Q-6 -18 -20 -14Z" fill="${w}"/><path d="M-20 -14Q-12 -20 4 -8Q-8 -4 -21 -4Z" fill="${bd}"/><circle cx="6" cy="-42" r="22" fill="${o.hc||c}"/><ellipse cx="13" cy="-44" rx="10" ry="12" fill="#fff"/><circle cx="14" cy="-46" r="4" fill="#111"/><circle cx="15.5" cy="-47.5" r="1.4" fill="#fff"/><path d="M24 -52Q46 -50 40 -30Q36 -24 30 -30Q34 -38 24 -40Z" fill="#eceff1"/><path d="M24 -40Q30 -36 30 -30Q22 -30 22 -36Z" fill="#37474f"/>${o.x||'<path d="M-8 38l-6 8M-8 38l2 9M6 38l-2 9M6 38l6 8" stroke="#616161" stroke-width="4" stroke-linecap="round"/>'}</g>`};
+const KAK=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="40" rx="50" ry="7" fill="#000" opacity=".15"/><path d="M-8 30l-8 12M-8 30l2 13M10 30l-2 13M10 30l8 12" stroke="#9e9e9e" stroke-width="5" stroke-linecap="round"/><ellipse cx="-6" cy="0" rx="46" ry="34" fill="#7cb342"/>${[[-30,-8],[-14,-18],[-20,8],[0,-6],[-36,12],[8,10]].map(([a,b])=>`<path d="M${a} ${b}q5 -5 10 0" stroke="#33691e" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('')}<ellipse cx="0" cy="12" rx="22" ry="16" fill="#c0ca33" opacity=".6"/><circle cx="30" cy="-22" r="22" fill="#9ccc65"/><circle cx="34" cy="-22" r="15" fill="#dce775"/><circle cx="30" cy="-27" r="3.5" fill="#111"/><circle cx="42" cy="-27" r="3.5" fill="#111"/><path d="M36 -20Q44 -20 42 -8Q38 -6 34 -12Z" fill="#eceff1"/><path d="M24 -14l-10 2M24 -10l-10 6M48 -14l10 2M48 -10l10 6" stroke="#f5f5f5" stroke-width="1.5"/></g>`;
+
+const HUM=(x,y,s,o={})=>`<g transform="translate(${x} ${y}) scale(${s})">${o.blur?[-70,-48,-26,-4,18].map((r,i)=>`<ellipse cx="-4" cy="-18" rx="7" ry="22" fill="#b2dfdb" opacity="${(.12+i*.07).toFixed(2)}" transform="rotate(${r} -4 0)"/>`).join(''):''}<ellipse cx="-4" cy="-18" rx="7" ry="22" fill="#b2dfdb" opacity=".8" transform="rotate(-25 -4 0)"/><path d="M-15 4L-31 15L-29 1Z" fill="#00695c"/><ellipse cx="0" cy="0" rx="18" ry="10" fill="#26a69a" transform="rotate(-20)"/><ellipse cx="4" cy="4" rx="10" ry="5.5" fill="#e0f2f1" transform="rotate(-20)"/><circle cx="15" cy="-8" r="9" fill="#26a69a"/><path d="M11 -1q6 4 11 -1" stroke="#e53935" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M22 -9L54 -4" stroke="#37474f" stroke-width="2.6" stroke-linecap="round"/><circle cx="17" cy="-10" r="2.4" fill="#111"/><circle cx="17.8" cy="-10.8" r=".8" fill="#fff"/>${o.x||''}</g>`;
+
+const ANT=(x,y,s,o={})=>{const c=o.c||'#4e342e';return `<g transform="translate(${x} ${y}) rotate(${o.r||0}) scale(${s})"><g stroke="${c}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".55"><path d="M-2 2L-10 14L-13 20M2 3L5 16L3 22M6 2L17 13L21 19"/></g><ellipse cx="-24" cy="-2" rx="15" ry="11" fill="${c}"/><ellipse cx="-2" cy="-3" rx="9" ry="6" fill="${c}"/><circle cx="16" cy="-7" r="9" fill="${c}"/><g stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-4 1L-14 14L-20 20M0 2L-2 16L-6 22M4 1L12 14L16 21"/><path d="M20 -14L24 -26L36 -30M15 -15L16 -28L26 -36"/></g><circle cx="19" cy="-9" r="2.6" fill="#fff"/><circle cx="19.6" cy="-9" r="1.3" fill="#111"/><ellipse cx="-28" cy="-6" rx="5" ry="3" fill="#fff" opacity=".15"/>${o.q?'<path d="M8 -15l2 -9l4 5l3 -7l3 7l4 -5l1 9z" fill="#ffc107" stroke="#e08e0b" stroke-width="1"/>':''}${o.x||''}</g>`};
+
+const LB=(x,y,s,o={})=>{const c=o.c||'#e53935',sc=o.sc||'#111',sp=o.sp||[[-12,-4,5],[12,-4,5],[-14,12,4.5],[14,12,4.5],[0,-14,4],[-6,22,3.5],[6,22,3.5]];
+const spots=sp.map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}" fill="${sc}"/>`).join('');
+const shell=o.open?`<ellipse cx="-24" cy="16" rx="13" ry="36" fill="#eceff1" opacity=".8" stroke="#b0bec5" transform="rotate(22 -24 16)"/><ellipse cx="24" cy="16" rx="13" ry="36" fill="#eceff1" opacity=".8" stroke="#b0bec5" transform="rotate(-22 24 16)"/><ellipse cx="0" cy="8" rx="11" ry="22" fill="#111"/><g transform="rotate(38 0 -16)"><path d="M-1 -16A24 24 0 0 0 -1 32Z" fill="${c}" stroke="#111" stroke-width="1.5"/><circle cx="-11" cy="0" r="4.5" fill="${sc}"/><circle cx="-12" cy="16" r="4" fill="${sc}"/></g><g transform="rotate(-38 0 -16)"><path d="M1 -16A24 24 0 0 1 1 32Z" fill="${c}" stroke="#111" stroke-width="1.5"/><circle cx="11" cy="0" r="4.5" fill="${sc}"/><circle cx="12" cy="16" r="4" fill="${sc}"/></g>`
+:`<circle cx="0" cy="6" r="26" fill="${c}"/><path d="M0 -18V32" stroke="#111" stroke-width="2"/>${spots}<ellipse cx="-10" cy="-6" rx="7" ry="4" fill="#fff" opacity=".3"/>`;
+return `<g transform="translate(${x} ${y}) rotate(${o.r||0}) scale(${s})"><g stroke="#111" stroke-width="3" stroke-linecap="round"><path d="M-22 -4l-10 -5M-25 8l-11 1M-21 20l-9 7M22 -4l10 -5M25 8l11 1M21 20l9 7"/><path d="M-5 -26l-6 -9M5 -26l6 -9"/></g>${shell}<ellipse cx="0" cy="-20" rx="13" ry="9" fill="#111"/><circle cx="-6" cy="-23" r="2.6" fill="#fff"/><circle cx="6" cy="-23" r="2.6" fill="#fff"/></g>`};
+
+const SP=(x,y,s,o={})=>{const c=o.c||'#6d4c41',d=o.d||'#4e342e';let legs='';for(let i=0;i<4;i++)for(const sx of [-1,1])legs+=`<path d="M${sx*10} ${-4+i*5}L${sx*40} ${-28+i*14}L${sx*58} ${6+i*14}" stroke="${d}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const big=o.jump?9:6;
+return `<g transform="translate(${x} ${y}) scale(${s})">${legs}<ellipse cx="0" cy="26" rx="26" ry="24" fill="${c}"/><path d="M-10 18q10 6 20 0M-12 30q12 6 24 0" stroke="${d}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="0" cy="-8" r="20" fill="${c}"/>${o.jump?'<path d="M-18 -18l-4 -6M-10 -24l-2 -7M10 -24l2 -7M18 -18l4 -6" stroke="'+d+'" stroke-width="2.5" stroke-linecap="round"/>':''}<circle cx="-7.5" cy="-10" r="${big}" fill="#fff"/><circle cx="7.5" cy="-10" r="${big}" fill="#fff"/><circle cx="-6.5" cy="-9" r="${big*.55}" fill="#111"/><circle cx="8.5" cy="-9" r="${big*.55}" fill="#111"/><circle cx="-5.6" cy="-10.6" r="1.2" fill="#fff"/><circle cx="9.4" cy="-10.6" r="1.2" fill="#fff"/>${[[-15,-18],[-11,-23],[-4,-25],[4,-25],[11,-23],[15,-18]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="2.4" fill="#111"/>`).join('')}<path d="M-5 0q5 4 10 0" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round"/></g>`};
+
+const CAC=(x,y,s,o={})=>{const c=o.c||'#5b8c3a',l='#7cae50',w=o.fat?54:36;
+const arms=o.arms===0?'':`<path d="M-16 -70H-42Q-52 -70 -52 -80V-120" stroke="${c}" stroke-width="26" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 -100H40Q50 -100 50 -110V-150" stroke="${c}" stroke-width="26" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M-52 -82V-118M50 -112V-148" stroke="${l}" stroke-width="2"/>`;
+let spines='';for(let yy=-166;yy<-8;yy+=16)spines+=`<path d="M${-w/2} ${yy}l-5 -2M${w/2} ${yy}l5 -2" stroke="#fffde7" stroke-width="1.6" stroke-linecap="round"/>`;
+const fl=o.fl?[[0,-182],[-52,-132],[50,-162]].filter((p,i)=>o.arms!==0||i===0).map(([a,b])=>`<circle cx="${a}" cy="${b}" r="16" fill="#fff" opacity=".25"/>${flw(a,b,7,'#fff')}`).join(''):'';
+return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="2" rx="${w+30}" ry="8" fill="#000" opacity=".14"/>${arms}<rect x="${-w/2}" y="-180" width="${w}" height="182" rx="${w/2}" fill="${c}"/><path d="M${-w/4} -172V-4M0 -176V-4M${w/4} -172V-4" stroke="${l}" stroke-width="2"/>${spines}${o.x||''}${o.hole?'<ellipse cx="0" cy="-120" rx="11" ry="14" fill="#3e2723"/><circle cx="0" cy="-122" r="8" fill="#a1887f"/><circle cx="-3" cy="-124" r="2" fill="#111"/><path d="M4 -122l7 2l-7 2z" fill="#ffa000"/>':''}${fl}</g>`};
+
+const TRAP=(x,y,s,r=0,closed)=>{if(closed)return `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0Q-18 -4 -22 -32Q0 -48 22 -32Q18 -4 0 0Z" fill="#7cb342"/><path d="M-22 -32Q0 -27 22 -32" stroke="#c62828" stroke-width="3" fill="none"/><path d="M-20 -32l-5 -9M-12 -30l-2 -10M-4 -29v-10M4 -29v-10M12 -30l2 -10M20 -32l5 -9" stroke="#9ccc65" stroke-width="2" stroke-linecap="round"/></g>`;
+let teeth='';for(let i=0;i<=8;i++){const t=i/8;for(const sx of [-1,1]){const px=sx*((1-t)**2*40+2*(1-t)*t*14),py=(1-t)**2*-38+2*(1-t)*t*-34+t*t*-6;teeth+=`<path d="M${px.toFixed(1)} ${py.toFixed(1)}l${-sx*4} -7" />`}}
+return `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0Q-34 -4 -40 -38Q-14 -34 0 -6Z" fill="#7cb342"/><path d="M0 0Q34 -4 40 -38Q14 -34 0 -6Z" fill="#7cb342"/><path d="M-2 -4Q-28 -8 -34 -34Q-12 -30 -2 -8Z" fill="#e53935"/><path d="M2 -4Q28 -8 34 -34Q12 -30 2 -8Z" fill="#e53935"/><g stroke="#ffe0e0" stroke-width="1.6" stroke-linecap="round"><path d="M-14 -13l-1 -6M-21 -22l-1 -6M-12 -25l-1 -6M14 -13l1 -6M21 -22l1 -6M12 -25l1 -6"/></g><g stroke="#9ccc65" stroke-width="2" stroke-linecap="round">${teeth}</g></g>`};
+const VFT=(x,y,s)=>{const tr=[[-62,-48,-40,0],[-10,-88,-5,0],[48,-62,35,0],[82,-26,70,1]];return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="4" rx="80" ry="10" fill="#000" opacity=".14"/>${tr.map(([a,b])=>`<path d="M0 0Q${a*.4} ${b*.2} ${a} ${b}" stroke="#7cb342" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('')}${tr.map(([a,b,r,cl])=>TRAP(a,b,.9,r,cl)).join('')}</g>`};
+
+/* ---------- batch 3: pictures ---------- */
+Object.assign(P,{
+ eleCover:()=>`${grass()}${ELE(200,160,1.1)}`,
+ eleBig:()=>`${grass()}${ELE(160,160,1.15)}${kid(330,262,72)}${lab(330,168,'you')}${lab(160,30,'biggest on land!')}`,
+ eleTrunk:()=>`${grass()}${ELE(170,160,1.15,{tr:'fl'})}${lab(300,262,'nose + top lip')}`,
+ eleEars:()=>`${grass()}${ELE(200,165,1.2)}<g stroke="#7b8794" stroke-width="4" fill="none" stroke-linecap="round"><path d="M64 120q-12 30 0 60"/><path d="M46 110q-16 40 0 80"/><path d="M336 120q12 30 0 60"/><path d="M354 110q16 40 0 80"/></g>${lab(200,30,'flap flap!')}`,
+ eleMud:()=>`${grass()}<ellipse cx="200" cy="274" rx="130" ry="16" fill="#8d6e63"/>${ELE(200,152,1.1,{tr:'up',x:[[-20,40],[24,62],[-34,70],[10,-34],[-22,-30],[30,30]].map(([a,b])=>`<ellipse cx="${a}" cy="${b}" rx="9" ry="6" fill="#795548" opacity=".85"/>`).join('')})}${[[168,58],[188,46],[206,60],[156,72],[196,30]].map(([a,b])=>drop(a,b,.8,'#795548')).join('')}${lab(320,70,'mud shower!')}`,
+ eleJump:()=>`${grass()}${ELE(140,165,1.05)}<rect x="276" y="236" width="8" height="40" fill="#8d6e63"/><rect x="346" y="236" width="8" height="40" fill="#8d6e63"/><rect x="266" y="230" width="96" height="10" rx="4" fill="#ef5350"/>${lab(314,190,'no jumping!')}`,
+ eleBaby:()=>`${grass()}${ELE(140,160,1.05)}${ELE(300,228,.45,{tr:'suck'})}${lab(300,156,'slurp!')}`,
+
+ girCover:()=>`${grass()}${GIR(170,156,.8)}`,
+ girTall:()=>`${grass()}${bus(252,264,130,150)}${GIR(130,156,.8)}${lab(317,92,'bus')}`,
+ girBones:()=>`${grass()}${GIR(160,156,.85,{bones:1})}${lab(312,90,'7 neck bones')}`,
+ girTongue:()=>`${grass()}${acaciaBranch()}${GIR(160,162,.85,{tongue:1})}${lab(110,40,'long tongue!')}`,
+ girSleep:()=>`${nightG()}${GIR(170,150,.8,{z:1})}${lab(300,112,'Zzz')}`,
+ girBaby:()=>`${grass()}${GIR(140,156,.8)}${GIR(305,214,.38)}${lab(305,118,'wobbly legs!')}`,
+ girSpots:()=>`${grass()}${GIR(105,175,.62)}${GIR(285,175,.62,{v:1})}${lab(200,36,'all different!')}`,
+
+ shkCover:()=>`${sea()}${SHK(200,140,1.3)}`,
+ shkOld:()=>`${sea()}${SHK(200,145,1.3)}${lab(200,40,'older than dinosaurs!')}`,
+ shkTeeth:()=>`${sea()}${SHK(165,130,1.4,{teeth:1})}${[[284,206],[304,228],[272,244]].map(([a,b])=>`<path d="M${a} ${b-30}v20" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="3 4"/><path d="M${a-6} ${b-6}L${a+6} ${b-6}L${a} ${b+8}Z" fill="#fff"/>`).join('')}${lab(310,272,'new teeth!')}`,
+ shkXray:()=>`${sea()}${SHK(200,140,1.3,{c:'#90a4ae',xray:1})}${lab(200,262,'bendy skeleton')}`,
+ shkWhale:()=>`${sea()}${Array.from({length:30},(_,i)=>`<circle cx="${(i*53)%400}" cy="${40+(i*37)%200}" r="2" fill="#e0f7fa" opacity=".7"/>`).join('')}${SHK(210,150,1.55,{ws:1})}${lab(110,40,'as long as a bus!')}`,
+ shkSmell:()=>`${sea()}${SHK(130,150,.9)}${fish(330,122,1,0)}<g stroke="#fff" stroke-opacity=".75" stroke-width="3" fill="none" stroke-dasharray="3 8" stroke-linecap="round"><path d="M305 118Q260 100 228 140"/><path d="M308 130Q268 132 226 150"/></g>${lab(270,60,'sniff!')}`,
+ shkSwim:()=>`${sea()}${SHK(180,150,1.2)}<g stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"><path d="M10 120h30M4 150h36M10 180h30"/></g><path d="M356 152h-28" stroke="#e1f5fe" stroke-width="4" stroke-linecap="round" marker-end="url(#arr)"/>${lab(200,40,'keep swimming!')}`,
+
+ parCover:()=>`${jungle()}${branchL(200)}${PAR(200,156,1.1)}`,
+ parTalk:()=>`${jungle()}${branchL(200)}${PAR(150,156,1.1)}${bubble(290,70,'Hello!')}`,
+ parFeet:()=>`${jungle()}${branchL(200)}${PAR(160,156,1.1,{x:'<path d="M-8 38l-6 8M-8 38l2 9" stroke="#616161" stroke-width="4" stroke-linecap="round"/><path d="M8 24Q26 14 32 -2" stroke="#616161" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="38" cy="-12" r="10" fill="#8d6e63"/><path d="M30 -2l8 -4M34 2l8 -4" stroke="#616161" stroke-width="4" stroke-linecap="round"/>'})}${lab(300,90,'clever feet')}`,
+ parOld:()=>`${jungle()}${branchL(200)}${PAR(130,156,1.1)}${cake(300,282)}${lab(300,150,'80 years old!')}`,
+ parClimb:()=>`${jungle()}<rect x="232" y="0" width="44" height="300" fill="#6d4c41"/><path d="M244 0v300M262 0v300" stroke="#5d4037" stroke-width="3"/>${PAR(192,152,1.05,{r:-15})}${lab(100,60,'beak climbing!')}`,
+ parKakapo:()=>`${forest()}${KAK(200,214,1.25)}${lab(312,110,'can’t fly!')}`,
+ parFlock:()=>`${jungle()}${branchL(200)}${PAR(85,158,.9)}${PAR(200,152,1.05,{c:'#1e88e5',w:'#0d47a1',bd:'#4fc3f7',t:'#1565c0',tt:'#fdd835',bel:'#fdd835'})}${PAR(315,160,.88,{c:'#43a047',w:'#1b5e20',bd:'#e53935',t:'#2e7d32',hc:'#7cb342'})}`,
+
+ humCover:()=>`${garden()}${flw(300,200,26,'#ec407a')}${HUM(180,140,2.3)}`,
+ humSmall:()=>`${garden()}${flw(270,200,40,'#ec407a')}${HUM(150,120,1.6)}${lab(150,60,'smallest bird!')}`,
+ humBack:()=>`${garden()}${flw(310,196,26,'#ec407a')}${HUM(196,130,2.2)}<path d="M140 80H64" stroke="#37474f" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round" marker-end="url(#arrd)"/>${lab(104,48,'backwards!')}`,
+ humWings:()=>`${garden()}${HUM(190,160,3,{blur:1})}${lab(310,60,'flap flap flap!')}`,
+ humHeart:()=>`${garden()}${HUM(180,150,2.8)}${heart(195,162,1.1,'#e53935')}<g stroke="#e53935" stroke-width="3" fill="none" stroke-linecap="round"><path d="M226 148q6 -6 12 0"/><path d="M232 136q12 -12 24 0"/></g>${lab(300,262,'super-fast heart')}`,
+ humFlowers:()=>`${garden()}${[[60,200,'#ec407a'],[130,150,'#ffb74d'],[210,212,'#ba68c8'],[282,140,'#4fc3f7'],[350,200,'#f06292']].map(([a,b,c])=>flw(a,b,14,c)).join('')}<path d="M60 186Q95 110 130 136Q170 170 210 198Q245 120 282 126Q320 140 350 186" stroke="#37474f" stroke-width="3" stroke-dasharray="6 8" fill="none"/>${HUM(236,96,1.3)}${lab(200,268,'hundreds of flowers!')}`,
+ humNest:()=>`${garden()}<path d="M40 178Q200 150 300 170" stroke="#6d4c41" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M160 160Q200 206 240 160Z" fill="#a1887f"/><ellipse cx="200" cy="160" rx="40" ry="10" fill="#8d6e63"/><ellipse cx="190" cy="155" rx="8" ry="5.5" fill="#fff"/><ellipse cx="208" cy="155" rx="8" ry="5.5" fill="#fff"/><path d="M168 170q10 6 20 0M204 176q10 4 22 -2" stroke="#d7ccc8" stroke-width="2" fill="none"/>${WEB(330,82,46)}${lab(200,232,'tiny nest')}${lab(330,148,'spider silk')}`,
+
+ antCover:()=>`${meadow()}${ANT(200,222,2.6)}`,
+ antStrong:()=>`${meadow()}${leaf(176,156,1.7,-15)}${ANT(170,236,1.6)}<path d="M198 222L190 178" stroke="#4e342e" stroke-width="4" stroke-linecap="round"/>${lab(316,80,'super strong!')}`,
+ antColony:()=>`${soil()}<g stroke="#bcaaa4" stroke-width="16" fill="none" stroke-linecap="round"><path d="M200 70V120Q200 140 150 150Q90 160 100 210M200 130Q260 140 300 172Q320 210 290 236"/></g><ellipse cx="100" cy="222" rx="52" ry="26" fill="#bcaaa4"/><ellipse cx="290" cy="246" rx="58" ry="28" fill="#bcaaa4"/><ellipse cx="300" cy="170" rx="40" ry="20" fill="#bcaaa4"/>${[[270,262],[314,264],[300,236]].map(([a,b])=>`<ellipse cx="${a}" cy="${b}" rx="4" ry="6" fill="#fffde7"/>`).join('')}${ANT(290,252,1.3,{q:1})}${ANT(92,228,.8)}${ANT(124,216,.7,{r:10})}${ANT(300,176,.7)}${ANT(200,104,.7,{r:90})}${lab(100,280,'queen lives here →')}`,
+ antTrail:()=>`${meadow()}<path d="M30 262Q120 222 200 252T330 232" stroke="#a1887f" stroke-width="3" stroke-dasharray="2 7" fill="none"/>${[[60,254,-20],[112,238,-8],[162,242,10],[212,252,0],[262,246,-12]].map(([a,b,r])=>ANT(a,b,.6,{r})).join('')}${apple(350,218)}${lab(190,176,'follow the smell!')}`,
+ antBreath:()=>`${meadow()}${ANT(200,186,4,{x:[[-34,2],[-26,6],[-18,6],[-10,4],[-3,1]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="1.4" fill="#ffe082"/>`).join('')})}${lab(200,272,'tiny breathing holes')}`,
+ antGarden:()=>`${soil()}<path d="M200 70V140" stroke="#bcaaa4" stroke-width="16" stroke-linecap="round"/><ellipse cx="210" cy="206" rx="110" ry="58" fill="#bcaaa4"/>${[[170,206,26],[206,196,30],[244,210,24],[190,226,20],[230,228,18]].map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}" fill="#fafafa"/>`).join('')}${ANT(110,62,.6)}<path d="M100 48l18 -6l2 12z" fill="#66bb6a"/>${ANT(160,62,.6)}<path d="M150 48l18 -6l2 12z" fill="#66bb6a"/>${ANT(130,224,.6,{r:-10})}${ANT(296,214,.6,{r:170})}${lab(210,286,'mushroom garden')}`,
+ antMany:()=>`${meadow()}${(()=>{let r=7,o='';const rnd=()=>(r=(r*9301+49297)%233280)/233280;for(let i=0;i<34;i++)o+=ANT(18+rnd()*270,196+rnd()*86,.42,{r:Math.floor(rnd()*360)});return o})()}${kid(345,262,90)}${lab(170,40,'so many ants!')}`,
+
+ lbCover:()=>`${garden()}${leaf(200,192,3.2,-5)}${LB(200,170,1.6)}`,
+ lbSpots:()=>`${garden()}${leaf(200,196,3.4,-5)}${LB(96,186,1,{sp:[[-12,6,7],[12,6,7]]})}${LB(200,176,1.1)}${LB(304,186,1,{c:'#fdd835',sp:[[-14,-6,3],[-6,-10,3],[6,-10,3],[14,-6,3],[-18,4,3],[-9,2,3],[9,2,3],[18,4,3],[-16,14,3],[-6,12,3],[6,12,3],[16,14,3],[-12,22,3],[-3,22,3],[3,22,3],[12,22,3],[-8,30,2.5],[8,30,2.5],[-20,12,2.5],[20,12,2.5],[0,-2,2.5],[0,30,2.5]]})}${lab(96,118,'2 spots')}${lab(200,110,'7 spots')}${lab(304,118,'22 spots')}`,
+ lbAphids:()=>`${garden()}${leaf(200,186,3.4,-5)}${[[230,170],[250,180],[268,166],[286,182],[244,198],[270,200],[300,168],[226,190]].map(([a,b])=>`<ellipse cx="${a}" cy="${b}" rx="6" ry="4" fill="#aed581" stroke="#689f38" stroke-width="1.5"/>`).join('')}${LB(150,176,1.2,{r:70})}${lab(290,96,'aphid snack!')}`,
+ lbOoze:()=>`${garden()}${leaf(200,206,3,-5)}${LB(200,182,1.5)}${[[154,196],[246,198],[160,168],[240,166]].map(([a,b])=>drop(a,b,.65,'#fbc02d')).join('')}${lab(320,80,'yuck!')}`,
+ lbFly:()=>`${garden()}${LB(200,150,2.1,{open:1})}${lab(322,60,'hidden wings!')}`,
+ lbColours:()=>`${garden()}${leaf(200,196,3.4,-5)}${LB(88,176,.9)}${LB(164,206,.9,{c:'#fdd835'})}${LB(240,170,.9,{c:'#ff9800'})}${LB(316,204,.9,{c:'#212121',sc:'#e53935',sp:[[-11,2,6],[11,2,6]]})}`,
+ lbWinter:()=>`${winter()}<rect x="120" y="64" width="160" height="240" rx="10" fill="#8d6e63"/><path d="M140 70v230M175 70v230M220 70v230M258 70v230" stroke="#6d4c41" stroke-width="3"/>${[[170,150],[200,140],[230,152],[160,178],[190,170],[220,176],[250,170],[176,202],[206,198],[236,204],[190,228],[220,230]].map(([a,b],i)=>LB(a,b,.45,{r:(i*53)%360})).join('')}${lab(200,40,'winter huddle')}`,
+
+ spCover:()=>`${garden()}${WEB(300,92,72)}${SP(160,170,1.4)}`,
+ spLegs:()=>`${garden()}${SP(116,160,1.3)}${ANT(298,182,2)}${lab(116,262,'8 legs')}${lab(298,262,'6 legs')}${lab(200,40,'spider and ant')}`,
+ spEyes:()=>`${garden()}${SP(200,158,2.6)}${lab(330,46,'8 eyes!')}`,
+ spWeb:()=>`${skyOnly()}${WEB(200,150,128)}${[[150,110],[260,190],[210,70]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="3.5" fill="#e1f5fe"/>`).join('')}${SP(200,150,.7)}${lab(200,284,'super-strong silk')}`,
+ spBalloon:()=>`${skyOnly()}${[[110,170,.34],[210,120,.3],[310,160,.32]].map(([a,b,s])=>`<path d="M${a} ${b-14}Q${a+8} ${b-60} ${a-6} ${b-110}M${a} ${b-14}Q${a+20} ${b-56} ${a+18} ${b-104}" stroke="#fff" stroke-width="2" fill="none"/>${SP(a,b,s)}`).join('')}<path d="M0 250Q200 232 400 252V300H0Z" fill="#9ccc65"/>${lab(200,276,'whoosh!')}`,
+ spJump:()=>`${garden()}<path d="M60 236Q200 30 340 236" stroke="#37474f" stroke-width="3" stroke-dasharray="8 9" fill="none"/>${SP(200,130,.9,{c:'#424242',d:'#212121',jump:1})}${lab(200,272,'boing!')}`,
+ spHelp:()=>`${skyOnly()}${WEB(200,150,124)}${fly(150,112)}${fly(250,196)}${SP(262,92,.6)}${lab(200,286,'fly catcher')}`,
+
+ cacCover:()=>`${desert()}${CAC(170,262,1.1,{fl:1})}${CAC(310,262,.5,{arms:0})}`,
+ cacWater:()=>`${desert()}${CAC(200,264,1.2,{x:'<rect x="-11" y="-160" width="22" height="150" rx="11" fill="#4fc3f7" opacity=".55"/>'})}${[[250,120],[262,150],[146,140]].map(([a,b])=>drop(a,b,.8)).join('')}${lab(316,96,'water inside!')}`,
+ cacSpines:()=>`${desert()}${CAC(120,264,1.2)}${mag(290,146,58,`<circle cx="290" cy="146" r="54" fill="#5b8c3a"/><path d="M264 96v100M290 92v108M316 96v100" stroke="#7cae50" stroke-width="3"/>${[[264,122],[290,112],[316,122],[264,162],[290,152],[316,162],[290,188]].map(([a,b])=>`<g stroke="#fffde7" stroke-width="2" stroke-linecap="round"><path d="M${a} ${b}l-12 -6M${a} ${b}l12 -6M${a} ${b}l0 -13M${a} ${b}l-10 8M${a} ${b}l10 8"/></g><circle cx="${a}" cy="${b}" r="3" fill="#fff59d"/>`).join('')}`)}${lab(250,44,'spines are leaves!')}`,
+ cacSwell:()=>`${desert()}${CAC(110,264,1,{arms:0})}${CAC(290,264,1,{arms:0,fat:1})}<path d="M150 170H236" stroke="#37474f" stroke-width="4" stroke-linecap="round" marker-end="url(#arrd)"/>${[[270,60],[292,46],[312,62]].map(([a,b])=>drop(a,b,.8)).join('')}${lab(194,130,'drink!')}`,
+ cacOld:()=>`${desert()}${CAC(96,264,.42,{arms:0})}${CAC(262,264,1.22)}${lab(96,174,'young')}${lab(352,250,'old')}`,
+ cacNight:()=>`${nightG('#5d4a36')}${CAC(200,262,1.1,{fl:1,c:'#3f6b2a'})}${lab(320,140,'night flowers')}`,
+ cacBird:()=>`${desert()}${CAC(200,264,1.2,{hole:1})}${lab(316,118,'bird house!')}`,
+
+ vftCover:()=>`${bog()}${VFT(200,256,1.5)}`,
+ vftEats:()=>`${bog()}${VFT(200,252,1.4)}${fly(312,112)}${lab(110,60,'snack time!')}`,
+ vftHairs:()=>`${bog()}${TRAP(200,256,4)}${fly(226,118)}${lab(320,52,'tickly hairs')}`,
+ vftSnap:()=>`${bog()}${TRAP(200,256,4,0,1)}<g stroke="#37474f" stroke-width="4" stroke-linecap="round"><path d="M98 120l-20 -14M90 150h-24M302 120l20 -14M310 150h24"/></g>${lab(200,46,'SNAP!')}`,
+ vftWild:()=>`${bog()}${VFT(130,258,1)}${VFT(290,264,.75)}${lab(200,60,'wet, boggy home')}`,
+ vftWeek:()=>`${bog()}${TRAP(140,256,3,0,1)}${calendar(300,140)}${lab(300,232,'about a week')}`,
+ vftSun:()=>`${bog()}${rays(340,50,40,58)}${VFT(180,256,1.4)}${lab(150,56,'sunshine food')}`
+});
+
+/* ---------- batch 3: facts ---------- */
+const BATCH3={
+ elephants:{name:'Elephants',cover:'eleCover',facts:[
+  {p:'eleBig',h:'The biggest animals on land',t:'African elephants are the biggest animals that live on land. They can weigh as much as a small lorry!'},
+  {p:'eleTrunk',h:'A super trunk',t:'An elephant’s trunk is its nose and top lip joined together. It has tens of thousands of muscles, so it can pick up a tiny flower!'},
+  {p:'eleEars',h:'Flappy ears keep them cool',t:'Elephants flap their huge ears like fans to cool down on hot days.'},
+  {p:'eleMud',h:'Mud sunscreen',t:'Elephants spray mud and dust over their skin. It works like sunscreen and keeps bugs away!'},
+  {p:'eleJump',h:'Elephants can’t jump',t:'Elephants are so heavy that they can’t jump at all. But they can walk quickly and swim!'},
+  {p:'eleBaby',h:'Trunk-sucking babies',t:'Baby elephants sometimes suck their trunks, just like some children suck their thumbs.'}],
+  quiz:[
+  {p:'eleBig',q:'Are elephants the biggest animals on land?',a:true,why:'African elephants are the biggest on land.'},
+  {p:'eleJump',q:'Can elephants jump?',a:false,why:'They are too heavy to jump.'},
+  {p:'eleTrunk',q:'Is an elephant’s trunk part of its nose?',a:true,why:'It’s its nose and top lip together.'}]},
+ giraffes:{name:'Giraffes',cover:'girCover',facts:[
+  {p:'girTall',h:'The tallest animals',t:'Giraffes are the tallest animals in the world. A big one is taller than a double-decker bus!'},
+  {p:'girBones',h:'Seven neck bones',t:'A giraffe’s neck is super long, but it only has seven neck bones, the same number as you!'},
+  {p:'girTongue',h:'A long, dark tongue',t:'A giraffe’s tongue is about as long as your arm. It’s dark purple, which may stop it getting sunburnt.'},
+  {p:'girSleep',h:'Sleepy giraffes',t:'Giraffes only sleep for a few hours a day, and they often doze standing up.'},
+  {p:'girBaby',h:'A big drop',t:'A baby giraffe drops about two metres to the ground when it’s born. It can stand up within an hour!'},
+  {p:'girSpots',h:'Spots like fingerprints',t:'Every giraffe has its own pattern of patches. No two giraffes look the same.'}],
+  quiz:[
+  {p:'girTall',q:'Are giraffes the tallest animals?',a:true,why:'They’re taller than a double-decker bus!'},
+  {p:'girBones',q:'Does a giraffe have more neck bones than you?',a:false,why:'It has seven, just like you.'},
+  {p:'girBaby',q:'Can a baby giraffe stand up within an hour?',a:true,why:'It’s up on its wobbly legs very quickly.'}]},
+ sharks:{name:'Sharks',cover:'shkCover',facts:[
+  {p:'shkOld',h:'Older than dinosaurs',t:'Sharks have lived in the sea for a very, very long time, since before the dinosaurs, and even before trees!'},
+  {p:'shkTeeth',h:'Never-ending teeth',t:'When a shark loses a tooth, a new one moves in to take its place. Some sharks have thousands of teeth in their lives!'},
+  {p:'shkXray',h:'No bones inside',t:'A shark’s skeleton isn’t made of bone. It’s made of bendy cartilage, like the top of your ears.'},
+  {p:'shkWhale',h:'The biggest fish',t:'The whale shark is the biggest fish in the world. It can be as long as a bus, but it eats tiny food called plankton.'},
+  {p:'shkSmell',h:'Super smellers',t:'Sharks have an amazing sense of smell. They can smell a tiny bit of food from far away in the water.'},
+  {p:'shkSwim',h:'Keep on swimming',t:'Some sharks have to keep swimming all the time, so water flows over their gills and they can breathe.'}],
+  quiz:[
+  {p:'shkOld',q:'Were there sharks before dinosaurs?',a:true,why:'Sharks are even older than dinosaurs!'},
+  {p:'shkXray',q:'Is a shark’s skeleton made of bone?',a:false,why:'It’s made of bendy cartilage.'},
+  {p:'shkWhale',q:'Does the giant whale shark eat tiny food?',a:true,why:'It eats tiny plankton.'}]},
+ parrots:{name:'Parrots',cover:'parCover',facts:[
+  {p:'parTalk',h:'Copy-cat talkers',t:'Some parrots can copy words and sounds they hear, like “Hello!” or a doorbell ringing.'},
+  {p:'parFeet',h:'Clever feet',t:'Parrots have two toes pointing forwards and two pointing back. They can hold food in one foot, like a hand!'},
+  {p:'parOld',h:'Very long lives',t:'Some parrots can live for more than 80 years. That’s longer than lots of people!'},
+  {p:'parClimb',h:'A beak for climbing',t:'Parrots use their strong, curved beak like an extra foot to help them climb up trees.'},
+  {p:'parKakapo',h:'A parrot that can’t fly',t:'The kākāpō is a big, round parrot from New Zealand. It can’t fly, so it walks and climbs instead.'},
+  {p:'parFlock',h:'Bright, noisy flocks',t:'Parrots come in bright colours like red, blue, yellow and green. Many live together in big, noisy groups!'}],
+  quiz:[
+  {p:'parTalk',q:'Can some parrots copy words?',a:true,why:'Some can say “Hello!”'},
+  {p:'parKakapo',q:'Can every parrot fly?',a:false,why:'The kākāpō can’t fly at all.'},
+  {p:'parClimb',q:'Do parrots use their beaks to climb?',a:true,why:'The beak works like an extra foot.'}]},
+ hummingbirds:{name:'Hummingbirds',cover:'humCover',facts:[
+  {p:'humSmall',h:'The smallest bird',t:'The bee hummingbird is the smallest bird in the world. It’s only about as long as your little finger!'},
+  {p:'humBack',h:'Flying backwards',t:'Hummingbirds can fly forwards, up, down, and even backwards!'},
+  {p:'humWings',h:'Super-fast wings',t:'Some hummingbirds flap their wings up to 80 times every second. That’s what makes the humming sound!'},
+  {p:'humHeart',h:'A racing heart',t:'A hummingbird’s heart can beat more than 1,000 times a minute when it’s busy.'},
+  {p:'humFlowers',h:'Hungry little birds',t:'Hummingbirds need lots of energy. They drink sweet nectar from hundreds of flowers every day.'},
+  {p:'humNest',h:'A teeny-tiny nest',t:'A hummingbird’s nest is about the size of half a walnut shell. It’s held together with sticky spider silk!'}],
+  quiz:[
+  {p:'humBack',q:'Can hummingbirds fly backwards?',a:true,why:'They can fly backwards!'},
+  {p:'humSmall',q:'Are hummingbirds the biggest birds?',a:false,why:'The bee hummingbird is the smallest bird.'},
+  {p:'humNest',q:'Do hummingbirds use spider silk in their nests?',a:true,why:'The sticky silk holds the nest together.'}]},
+ ants:{name:'Ants',cover:'antCover',facts:[
+  {p:'antStrong',h:'Super strong',t:'Ants can lift and carry things that are many times heavier than themselves!'},
+  {p:'antColony',h:'Ant cities',t:'Ants live together in big groups called colonies. The queen ant lays the eggs, and the worker ants do the jobs.'},
+  {p:'antTrail',h:'Talking with smells',t:'Ants leave a smelly trail for their friends to follow, so they can all find the food.'},
+  {p:'antBreath',h:'No lungs',t:'Ants don’t have lungs. Air goes in and out through tiny holes along the sides of their bodies.'},
+  {p:'antGarden',h:'Gardener ants',t:'Leafcutter ants carry bits of leaf home. They use them to grow a special fungus to eat, like a mushroom garden!'},
+  {p:'antMany',h:'So many ants',t:'There are millions of ants for every person on Earth!'}],
+  quiz:[
+  {p:'antStrong',q:'Can ants carry things heavier than themselves?',a:true,why:'Many times heavier!'},
+  {p:'antBreath',q:'Do ants have lungs like us?',a:false,why:'They breathe through tiny holes.'},
+  {p:'antTrail',q:'Do ants use smells to talk to each other?',a:true,why:'They follow smelly trails.'}]},
+ ladybirds:{name:'Ladybirds',cover:'lbCover',facts:[
+  {p:'lbSpots',h:'Spots don’t tell their age',t:'Some people think a ladybird’s spots show how old it is, but they don’t! Different kinds of ladybird have different spots.'},
+  {p:'lbAphids',h:'Gardeners’ helpers',t:'Ladybirds gobble up tiny bugs called aphids that eat plants. One ladybird can eat thousands in its life!'},
+  {p:'lbOoze',h:'Yucky knees',t:'When a ladybird is scared, a smelly yellow liquid oozes from its knees. Birds think it tastes yucky!'},
+  {p:'lbFly',h:'Hidden wings',t:'A ladybird’s spotty shell opens up. Underneath are thin wings that it uses to fly.'},
+  {p:'lbColours',h:'Not just red',t:'Ladybirds can be red, orange, yellow, or even black with red spots.'},
+  {p:'lbWinter',h:'Winter cuddles',t:'In winter, lots of ladybirds huddle together in a safe spot and sleep until spring.'}],
+  quiz:[
+  {p:'lbSpots',q:'Do a ladybird’s spots tell how old it is?',a:false,why:'Different kinds just have different spots.'},
+  {p:'lbAphids',q:'Do ladybirds eat aphids?',a:true,why:'They eat thousands of them!'},
+  {p:'lbColours',q:'Are all ladybirds red?',a:false,why:'Some are yellow, orange or black.'}]},
+ spiders:{name:'Spiders',cover:'spCover',facts:[
+  {p:'spLegs',h:'Spiders aren’t insects',t:'Insects like ants have six legs, but spiders have eight. They belong to a different group of animals.'},
+  {p:'spEyes',h:'Lots of eyes',t:'Most spiders have eight eyes, but many of them still can’t see very well!'},
+  {p:'spWeb',h:'Super-strong silk',t:'Spider silk is super strong for how thin it is. It can be stronger than a steel wire the same size!'},
+  {p:'spBalloon',h:'Flying babies',t:'Baby spiders can float through the air on long silk threads, carried along by the wind. It’s called ballooning!'},
+  {p:'spJump',h:'Jumping spiders',t:'Jumping spiders have big front eyes and can leap many times their own length to catch their dinner.'},
+  {p:'spHelp',h:'Helpful hunters',t:'Spiders catch lots of flies and mosquitoes in their webs, which helps keep our homes and gardens less buggy.'}],
+  quiz:[
+  {p:'spLegs',q:'Are spiders insects?',a:false,why:'Spiders have eight legs; insects have six.'},
+  {p:'spEyes',q:'Do most spiders have eight eyes?',a:true,why:'Most have eight eyes.'},
+  {p:'spBalloon',q:'Can baby spiders float on silk threads?',a:true,why:'It’s called ballooning!'}]},
+ cactuses:{name:'Cactuses',cover:'cacCover',facts:[
+  {p:'cacWater',h:'Water keepers',t:'Cactuses store water inside their thick stems. Then they can live for months without rain.'},
+  {p:'cacSpines',h:'Spiky leaves',t:'A cactus’s spines are really its leaves! They protect it from thirsty animals and give it a little shade.'},
+  {p:'cacSwell',h:'Stretchy cactuses',t:'Some cactuses have folds like an accordion. When it rains, they drink and swell up fatter!'},
+  {p:'cacOld',h:'Very slow growers',t:'Giant saguaro cactuses grow very slowly. They might not grow their first arm until they’re about 50 to 75 years old!'},
+  {p:'cacNight',h:'Night flowers',t:'Some cactus flowers only open at night. Bats and moths come to drink their nectar.'},
+  {p:'cacBird',h:'A home for birds',t:'Woodpeckers make holes in giant cactuses to nest in. Later, other birds like tiny owls move in too!'}],
+  quiz:[
+  {p:'cacWater',q:'Do cactuses store water inside?',a:true,why:'Their thick stems hold water.'},
+  {p:'cacSpines',q:'Are a cactus’s spines really leaves?',a:true,why:'Yes, spines are leaves!'},
+  {p:'cacSwell',q:'Do cactuses need lots of rain?',a:false,why:'They can go months without rain.'}]},
+ flytraps:{name:'Venus flytraps',cover:'vftCover',facts:[
+  {p:'vftEats',h:'A plant that eats bugs',t:'A Venus flytrap is a plant that catches and eats insects like flies and ants!'},
+  {p:'vftHairs',h:'Tickly trigger hairs',t:'Inside each trap are tiny hairs. If a bug touches them twice, the trap snaps shut.'},
+  {p:'vftSnap',h:'SNAP!',t:'A flytrap can shut in about a tenth of a second. That’s faster than you can blink!'},
+  {p:'vftWild',h:'A very special home',t:'Venus flytraps only grow wild in one small part of the world: wet, boggy places in North and South Carolina, in the USA.'},
+  {p:'vftWeek',h:'A slow dinner',t:'Once a trap closes, it takes about a week to digest the bug. Then it opens up again.'},
+  {p:'vftSun',h:'Sunshine food too',t:'Flytraps make food from sunlight like other plants. Bugs give them extra goodness because their soil is poor.'}],
+  quiz:[
+  {p:'vftEats',q:'Do Venus flytraps eat insects?',a:true,why:'They catch flies and ants!'},
+  {p:'vftSnap',q:'Does a flytrap close very slowly?',a:false,why:'It snaps shut faster than a blink.'},
+  {p:'vftSun',q:'Do flytraps also make food from sunlight?',a:true,why:'Just like other plants.'}]}
+};
+for(const k in T)T[k].added=T[k].added||'2026-11-28';
+for(const k in BATCH3)BATCH3[k].added='2026-11-29';
+Object.assign(T,BATCH3);
+const VERSION='Version 3 · 29 November 2026';
 const CATS=[
- {k:'animals',name:'Animals',topics:['frogs','bears','tigers','octopuses']},
- {k:'birds',name:'Birds',topics:['flamingos','penguins','owls']},
- {k:'bugs',name:'Bugs',topics:['butterflies','bees']},
- {k:'plants',name:'Plants',topics:['berries','sunflowers','trees']}];
+ {k:'animals',name:'Animals',topics:['frogs','bears','tigers','octopuses','elephants','giraffes','sharks']},
+ {k:'birds',name:'Birds',topics:['flamingos','penguins','owls','parrots','hummingbirds']},
+ {k:'bugs',name:'Bugs',topics:['butterflies','bees','ants','ladybirds','spiders']},
+ {k:'plants',name:'Plants',topics:['berries','sunflowers','trees','cactuses','flytraps']}];
+/* newest topics first in each group. A topic counts from its 'added' date, or 'updated' when new facts are added to it later */
+const latest=k=>T[k].updated||T[k].added||'';
+const NEWEST=Object.keys(T).reduce((m,k)=>latest(k)>m?latest(k):m,'');
+const ordered=c=>c.topics.map((k,i)=>({k,i})).sort((a,b)=>latest(b.k).localeCompare(latest(a.k))||a.i-b.i).map(o=>o.k);
+let seen={};try{seen=JSON.parse(localStorage.getItem('nx-seen')||'{}')||{}}catch(e){}
+const isNew=k=>latest(k)===NEWEST&&(seen[k]||'')<latest(k);
+const newLabel=k=>T[k].updated&&T[k].updated>T[k].added?'New facts!':'New!';
+const markSeen=k=>{if(seen[k]===latest(k))return;seen[k]=latest(k);try{localStorage.setItem('nx-seen',JSON.stringify(seen))}catch(e){}};
 /* theme: [colour light, colour dark, page light, page dark] */
 const COL={frogs:['#2a9148','#74d894','#e1f4dd','#13261a'],bears:['#8a5a2b','#e0ae78','#f3e7d8','#251a11'],tigers:['#bf5a0c','#ffa65a','#fde9d4','#2a190b'],octopuses:['#1f6fa8','#7cc0ee','#dcecf7','#0f1f2e'],
  flamingos:['#c2306e','#ff8fbf','#fde3ee','#2b1220'],penguins:['#2d4a6b','#9cc3e8','#e3edf5','#121c28'],owls:['#5b4a9e','#b9abff','#e9e5f7','#1b172e'],
- butterflies:['#8e44ad','#d9a3f2','#f2e5f8','#22132a'],bees:['#a35d00','#ffc65c','#fff0cf','#281e08'],berries:['#cc2e66','#ff8fb6','#fde2ec','#2b1421'],sunflowers:['#8a6d00','#f2cf4a','#fff6d2','#262008'],trees:['#3f7a2a','#9fd67f','#e6f1dc','#14210f']};
+ butterflies:['#8e44ad','#d9a3f2','#f2e5f8','#22132a'],bees:['#a35d00','#ffc65c','#fff0cf','#281e08'],berries:['#cc2e66','#ff8fb6','#fde2ec','#2b1421'],sunflowers:['#8a6d00','#f2cf4a','#fff6d2','#262008'],trees:['#3f7a2a','#9fd67f','#e6f1dc','#14210f'],
+ elephants:['#55626f','#b8c4d0','#e8edf1','#161b20'],giraffes:['#a1640c','#f0c060','#fbefd6','#261c0a'],sharks:['#24618a','#86c3ea','#ddedf6','#0e1d29'],
+ parrots:['#1565c0','#90c2ff','#e1ecfb','#0f1a2c'],hummingbirds:['#00796b','#6fd6c6','#dcf3ef','#0d2421'],
+ ants:['#6d4c41','#d7b4a6','#f1e7e2','#211714'],ladybirds:['#c62828','#ff8a80','#fde3e1','#2a1111'],spiders:['#4a4a6a','#b8b8e0','#ebebf4','#17172a'],
+ cactuses:['#4f7a28','#a5d67a','#f7eedb','#1d2410'],flytraps:['#b0263a','#ff8a9a','#eaf4e0','#22100f']};
 const catOf=k=>CATS.find(c=>c.topics.includes(k));
 const ld=(a,b)=>`light-dark(${a},${b})`;
 
@@ -675,12 +961,12 @@ const show=v=>{for(const el of [home,topic,favv])el.hidden=el!==v;document.body.
 const renderHome=()=>{
  $('stars').innerHTML=`${starIco()}<span>${stars} ${stars===1?'star':'stars'}</span>`;
  $('favCount').textContent=favs.length;
- $('cats').innerHTML=CATS.map(c=>`<section class="cat"><h2>${c.name}</h2><div class="cards">${c.topics.map(k=>{const v=T[k],col=COL[k];return `<button class="card" type="button" data-k="${k}"><div class="pic">${svg(P[v.cover](),v.name)}</div><b style="color:${ld(col[0],col[1])}">${v.name}</b><span>${v.facts.length} facts</span></button>`}).join('')}</div></section>`).join('');
+ $('cats').innerHTML=CATS.map(c=>`<section class="cat"><h2>${c.name}</h2><div class="cards">${ordered(c).map(k=>{const v=T[k],col=COL[k];return `<button class="card" type="button" data-k="${k}">${isNew(k)?`<span class="new">${newLabel(k)}</span>`:''}<div class="pic">${svg(P[v.cover](),v.name)}</div><b style="color:${ld(col[0],col[1])}">${v.name}</b><span>${v.facts.length} facts</span></button>`}).join('')}</div></section>`).join('');
 };
 const goHome=()=>{hush();setTheme(null);show(home);renderHome()};
 
 const openTopic=(k,start=0)=>{
- cur=T[k];curK=k;idx=0;hush();setTheme(k);show(topic);
+ cur=T[k];curK=k;idx=0;hush();setTheme(k);show(topic);markSeen(k);
  learn.hidden=false;quiz.hidden=true;dots.hidden=false;
  $('tTitle').textContent=cur.name;
  track.innerHTML=cur.facts.map((f,i)=>`<section class="slide"><div class="pic">${svg(P[f.p](),f.h)}</div><div class="txt"><h3>${f.h}</h3><p>${f.t}</p></div></section>`).join('')
@@ -729,12 +1015,12 @@ const finish=()=>{
 
 /* favourites page */
 const renderFavs=()=>{
- const have=CATS.map(c=>({c,items:c.topics.flatMap(k=>favs.filter(f=>f.startsWith(k+':')).map(f=>({k,i:+f.split(':')[1]})))})).filter(g=>g.items.length);
+ const have=CATS.map(c=>({c,items:ordered(c).flatMap(k=>favs.filter(f=>f.startsWith(k+':')).map(f=>({k,i:+f.split(':')[1]})))})).filter(g=>g.items.length);
  if(filter!=='all'&&!have.some(g=>g.c.k===filter))filter='all';
  $('chips').innerHTML=have.length?[`<button class="chip" type="button" data-c="all" aria-pressed="${filter==='all'}">All <span>${favs.length}</span></button>`,...have.map(g=>`<button class="chip" type="button" data-c="${g.c.k}" aria-pressed="${filter===g.c.k}">${g.c.name} <span>${g.items.length}</span></button>`)].join(''):'';
  if(!have.length){$('favList').innerHTML=`<div class="empty"><div class="pic">${svg(`${pink()}${heart(200,150,7,'#e53950')}${[[90,80],[320,90],[100,230],[310,226]].map(([a,b])=>`<path d="${star(a,b,14,6)}" fill="#ffc107"/>`).join('')}`,'Heart')}</div><h3>No favourites yet</h3><p>Tap the heart on any fact to save it here.</p><button class="go" type="button" id="findFacts">Find some facts</button></div>`;return}
  $('favList').innerHTML=have.filter(g=>filter==='all'||g.c.k===filter).map(g=>{
-  const byTopic=g.c.topics.filter(k=>g.items.some(it=>it.k===k));
+  const byTopic=ordered(g.c).filter(k=>g.items.some(it=>it.k===k));
   return `<section class="fcat"><h2>${g.c.name}</h2>${byTopic.map(k=>{const col=COL[k];return `<div class="ftopic"><div class="fhead"><h3 style="color:${ld(col[0],col[1])}">${T[k].name}</h3><button class="mini" type="button" data-open="${k}">More ${T[k].name.toLowerCase()} facts</button></div><div class="fgrid">${g.items.filter(it=>it.k===k).sort((a,b)=>a.i-b.i).map(({k,i})=>{const f=T[k].facts[i];return `<article class="fav"><div class="pic">${svg(P[f.p](),f.h)}</div><h4>${f.h}</h4><p>${f.t}</p><div class="frow"><button class="say mini2" type="button" data-read="${k}:${i}">${spk}<span>Read to me</span></button><button class="unfav" type="button" data-f="${k}:${i}" aria-label="Take out of favourites">${heartIco}<span>Saved</span></button></div></article>`}).join('')}</div></div>`}).join('')}</section>`}).join('');
  syncVoice();
 };

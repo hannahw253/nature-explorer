@@ -1,7 +1,7 @@
 // Nature Explorer offline support.
 // Pages load fresh from the internet when online (so new facts appear straight away)
 // and fall back to the saved copy when offline.
-const CACHE = 'nature-explorer-v2';
+const CACHE = 'nature-explorer-v3';
 const CORE = [
   './',
   'index.html',
