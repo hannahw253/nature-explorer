@@ -9,6 +9,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Nature Explorer">
@@ -30,7 +33,10 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Andika,"Comic Sans MS",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 body.in-topic{background:var(--soft)}
 h1,h2,h3,h4,button{font-family:Fredoka,system-ui,sans-serif}
-button{cursor:pointer;border:0;color:inherit;font-size:20px}
+html{-webkit-text-size-adjust:100%}
+button{cursor:pointer;border:0;color:inherit;font-size:20px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button:active:not(:disabled){transform:translateY(2px)}
+.pic,.pic svg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button:focus-visible{outline:4px solid var(--t);outline-offset:3px}
 .wrap{max-width:1100px;margin:0 auto;padding:clamp(18px,4vw,44px) max(4vw,14px)}
 .hero{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:8px}
@@ -45,7 +51,7 @@ h1{font-size:clamp(38px,7vw,56px);line-height:1.05;margin:0;font-weight:700;colo
 .cat h2,.fcat h2{font-size:clamp(26px,4.4vw,34px);margin:0 0 12px;font-weight:700}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:clamp(12px,2.4vw,22px)}
 .card{background:var(--card);border-radius:26px;padding:10px;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.1);transition:transform .15s}
-.card:hover{transform:translateY(-4px)}
+@media(hover:hover){.card:hover{transform:translateY(-4px)}}
 .card .pic{border-radius:18px;box-shadow:none}
 .card b{display:block;font-size:clamp(22px,3.4vw,28px);line-height:1.1;padding:10px 6px 0;font-weight:700}
 .card span{display:block;padding:0 6px 4px;color:var(--mut);font-size:16px}
@@ -122,7 +128,35 @@ h1{font-size:clamp(38px,7vw,56px);line-height:1.05;margin:0;font-weight:700;colo
 @keyframes wig{25%{transform:rotate(-2.5deg) scale(1.03)}75%{transform:rotate(2.5deg) scale(1.03)}}
 @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.wig,.pop{animation:none}.card,.toast{transition:none}}
-@media(min-width:900px){.slide{grid-template-columns:1.15fr 1fr;align-items:center;align-content:center}.slide .pic{width:100%}.txt{text-align:left}.txt p{margin:0}}
+@media(min-width:700px){
+ .wrap{max-width:1280px}
+ .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .card b{font-size:clamp(24px,2.6vw,30px)}.card span{font-size:17px}
+ .pill,.chip,.stars,.favbtn{min-height:60px;font-size:22px}
+ .bar h2{font-size:clamp(34px,4.4vw,46px)}
+ .dots{gap:8px}.dots button{width:22px;height:22px;border-radius:11px}.dots button[aria-current=true]{width:52px}
+ .slide .pic{width:min(100%,calc((100dvh - 400px) * 4 / 3))}
+ .txt h3{font-size:clamp(34px,4.6vw,52px)}.txt p{font-size:clamp(24px,2.8vw,30px);max-width:30ch}
+ .ctrl{gap:28px;margin-top:16px}
+ .round,.heart{width:88px;height:88px}.round svg,.heart svg{width:44px;height:44px}
+ .say{min-height:76px;font-size:24px;padding:0 30px}.say svg{width:34px;height:34px}
+ .go{min-height:76px;font-size:28px;padding:0 40px}
+ .qz{max-width:780px}.qz h3{font-size:clamp(34px,4.6vw,48px)}
+ .yn{gap:28px}.yn button{min-width:200px;min-height:100px;font-size:38px;border-radius:28px}.yn svg{width:42px;height:42px}
+ .fb{font-size:26px}.fb strong{font-size:32px}
+ .fgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+ .fav h4{font-size:27px}.fav p{font-size:21px}
+ .toast{font-size:22px;padding:14px 26px}
+}
+@media(min-width:900px) and (orientation:landscape){
+ .slide{grid-template-columns:1.35fr 1fr;align-items:center;align-content:center;column-gap:32px}
+ .slide .pic{width:min(100%,calc((100dvh - 262px) * 4 / 3));margin:0 0 0 auto}
+ .txt{text-align:left}.txt p{margin:0}
+ .qz{max-width:1180px;display:grid;grid-template-columns:1.1fr 1fr;column-gap:40px;align-items:center;text-align:left}
+ .qz .pic{grid-column:1;grid-row:1/span 6;width:100%;max-width:calc((100dvh - 200px) * 4 / 3);margin:0 0 0 auto}
+ .qz>*:not(.pic){grid-column:2}
+ .qz .yn,.qz .row,.qz .won{justify-content:flex-start}.qz .fb{margin-left:0}
+}
 @media(max-width:560px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card{border-radius:20px;padding:8px}.card b{font-size:21px}.ctrl .say span{display:none}.ctrl .say{padding:0 18px}.round,.heart{width:64px;height:64px}.ctrl{gap:10px}.ctrl .say{min-height:64px;width:64px;padding:0;justify-content:center}.yn button{min-width:130px}}
 [hidden]{display:none!important}
 </style>
@@ -590,7 +624,7 @@ const MORE={
   {p:'treeAutumn',q:'Do all leaves stay green in autumn?',a:false,why:'Many turn yellow, orange and red.'}]}
 };
 Object.assign(T,MORE);
-const VERSION='Version 1 · 28 November 2026';
+const VERSION='Version 2 · 29 November 2026';
 const CATS=[
  {k:'animals',name:'Animals',topics:['frogs','bears','tigers','octopuses']},
  {k:'birds',name:'Birds',topics:['flamingos','penguins','owls']},

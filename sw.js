@@ -1,7 +1,7 @@
 // Nature Explorer offline support.
 // Pages load fresh from the internet when online (so new facts appear straight away)
 // and fall back to the saved copy when offline.
-const CACHE = 'nature-explorer-v1';
+const CACHE = 'nature-explorer-v2';
 const CORE = [
   './',
   'index.html',
@@ -9,6 +9,8 @@ const CORE = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',
+  'icons/icon-167.png',
+  'icons/icon-152.png',
   'fonts/fredoka-latin-500-normal.woff2',
   'fonts/fredoka-latin-600-normal.woff2',
   'fonts/fredoka-latin-700-normal.woff2',
